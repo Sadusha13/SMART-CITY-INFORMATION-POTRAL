@@ -1,9 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  reactStrictMode: true,
+  output: "export",
+  basePath: "/smart-city-information-portal",
+  assetPrefix: "/smart-city-information-portal/",
   images: {
-    domains: ['images.unsplash.com'],
+    unoptimized: true,
   },
-}
+};
 
-module.exports = nextConfig
+module.exports = nextConfig;
