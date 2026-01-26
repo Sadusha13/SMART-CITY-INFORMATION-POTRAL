@@ -2,41 +2,80 @@ import { Cloud, CloudRain, CloudSnow, Sun, Wind, Droplets, Eye, Sunrise, Sunset,
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
 
-const currentWeather = {
-  temperature: 24,
-  condition: 'Partly Cloudy',
-  feels_like: 26,
-  humidity: 65,
-  wind_speed: 12,
-  visibility: 10,
-  pressure: 1013,
-  uv_index: 6,
-  sunrise: '6:24 AM',
-  sunset: '7:45 PM',
-}
 
-const forecast = [
-  { day: 'Today', high: 28, low: 20, condition: 'Partly Cloudy', icon: Cloud, precipitation: 20 },
-  { day: 'Tomorrow', high: 30, low: 22, condition: 'Sunny', icon: Sun, precipitation: 5 },
-  { day: 'Wednesday', high: 26, low: 19, condition: 'Rainy', icon: CloudRain, precipitation: 80 },
-  { day: 'Thursday', high: 25, low: 18, condition: 'Cloudy', icon: Cloud, precipitation: 30 },
-  { day: 'Friday', high: 27, low: 20, condition: 'Partly Cloudy', icon: Cloud, precipitation: 15 },
-  { day: 'Saturday', high: 29, low: 21, condition: 'Sunny', icon: Sun, precipitation: 10 },
-  { day: 'Sunday', high: 31, low: 23, condition: 'Sunny', icon: Sun, precipitation: 5 },
+const sriLankaWeather = [
+  {
+    city: 'Colombo',
+    temperature: 31,
+    condition: 'Partly Cloudy',
+    feels_like: 34,
+    humidity: 70,
+    wind_speed: 15,
+    icon: Cloud,
+  },
+  {
+    city: 'Kandy',
+    temperature: 27,
+    condition: 'Rainy',
+    feels_like: 28,
+    humidity: 80,
+    wind_speed: 10,
+    icon: CloudRain,
+  },
+  {
+    city: 'Galle',
+    temperature: 30,
+    condition: 'Sunny',
+    feels_like: 33,
+    humidity: 75,
+    wind_speed: 12,
+    icon: Sun,
+  },
+  {
+    city: 'Jaffna',
+    temperature: 32,
+    condition: 'Sunny',
+    feels_like: 35,
+    humidity: 65,
+    wind_speed: 18,
+    icon: Sun,
+  },
+  {
+    city: 'Anuradhapura',
+    temperature: 34,
+    condition: 'Sunny',
+    feels_like: 37,
+    humidity: 60,
+    wind_speed: 20,
+    icon: Sun,
+  },
 ]
+
 
 const hourlyForecast = [
-  { time: '12 PM', temp: 24, icon: Cloud },
-  { time: '1 PM', temp: 25, icon: Cloud },
-  { time: '2 PM', temp: 26, icon: Sun },
-  { time: '3 PM', temp: 27, icon: Sun },
-  { time: '4 PM', temp: 28, icon: Sun },
-  { time: '5 PM', temp: 27, icon: Cloud },
-  { time: '6 PM', temp: 25, icon: Cloud },
-  { time: '7 PM', temp: 23, icon: Cloud },
-]
+  { time: '12 PM', temp: 31, icon: Cloud },
+  { time: '1 PM', temp: 32, icon: Sun },
+  { time: '2 PM', temp: 33, icon: Sun },
+  { time: '3 PM', temp: 34, icon: Sun },
+  { time: '4 PM', temp: 33, icon: Cloud },
+  { time: '5 PM', temp: 32, icon: Cloud },
+  { time: '6 PM', temp: 30, icon: Cloud },
+  { time: '7 PM', temp: 29, icon: Cloud },
+];
+
+const forecast = [
+  { day: 'Today', high: 31, low: 26, condition: 'Partly Cloudy', icon: Cloud, precipitation: 20 },
+  { day: 'Tomorrow', high: 32, low: 27, condition: 'Sunny', icon: Sun, precipitation: 5 },
+  { day: 'Wednesday', high: 30, low: 25, condition: 'Rainy', icon: CloudRain, precipitation: 80 },
+  { day: 'Thursday', high: 29, low: 24, condition: 'Cloudy', icon: Cloud, precipitation: 30 },
+  { day: 'Friday', high: 31, low: 26, condition: 'Partly Cloudy', icon: Cloud, precipitation: 15 },
+  { day: 'Saturday', high: 33, low: 27, condition: 'Sunny', icon: Sun, precipitation: 10 },
+  { day: 'Sunday', high: 34, low: 28, condition: 'Sunny', icon: Sun, precipitation: 5 },
+];
 
 export default function WeatherPage() {
+  // Use Colombo as the default current weather
+  const currentWeather = sriLankaWeather[0];
   return (
     <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
@@ -46,7 +85,7 @@ export default function WeatherPage() {
             Weather Information
           </h1>
           <p className="text-lg text-gray-600 dark:text-gray-300">
-            Current conditions and forecast for your city
+            Current conditions and forecast for major Sri Lankan cities
           </p>
         </div>
 

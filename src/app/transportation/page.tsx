@@ -4,26 +4,26 @@ import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
 
 const busRoutes = [
-  { number: '12A', destination: 'City Center - North Station', nextArrival: '5 min', status: 'On Time', delay: 0 },
-  { number: '45B', destination: 'Airport - Downtown', nextArrival: '12 min', status: 'On Time', delay: 0 },
-  { number: '78', destination: 'University - Shopping Mall', nextArrival: '8 min', status: 'Delayed', delay: 3 },
-  { number: '23', destination: 'Hospital - Beach Road', nextArrival: '15 min', status: 'On Time', delay: 0 },
-  { number: '67C', destination: 'Industrial Park - Stadium', nextArrival: '20 min', status: 'On Time', delay: 0 },
+  { number: '100', destination: 'Colombo - Galle', nextArrival: '5 min', status: 'On Time', delay: 0 },
+  { number: '101', destination: 'Colombo - Kandy', nextArrival: '12 min', status: 'On Time', delay: 0 },
+  { number: '138', destination: 'Colombo - Maharagama', nextArrival: '8 min', status: 'Delayed', delay: 3 },
+  { number: '400', destination: 'Colombo - Negombo', nextArrival: '15 min', status: 'On Time', delay: 0 },
+  { number: '17', destination: 'Kandy - Jaffna', nextArrival: '20 min', status: 'On Time', delay: 0 },
 ]
 
 const trainSchedule = [
-  { line: 'Red Line', from: 'Central Station', to: 'North Terminal', departure: '10:15 AM', status: 'Boarding' },
-  { line: 'Blue Line', from: 'South Station', to: 'Airport', departure: '10:25 AM', status: 'On Time' },
-  { line: 'Green Line', from: 'West Junction', to: 'East Bay', departure: '10:40 AM', status: 'Delayed' },
-  { line: 'Yellow Line', from: 'Downtown', to: 'Suburb Central', departure: '11:00 AM', status: 'On Time' },
+  { line: 'Coastal Line', from: 'Colombo Fort', to: 'Galle', departure: '10:15 AM', status: 'Boarding' },
+  { line: 'Main Line', from: 'Colombo Fort', to: 'Kandy', departure: '10:25 AM', status: 'On Time' },
+  { line: 'Northern Line', from: 'Colombo Fort', to: 'Jaffna', departure: '10:40 AM', status: 'Delayed' },
+  { line: 'Puttalam Line', from: 'Colombo Fort', to: 'Negombo', departure: '11:00 AM', status: 'On Time' },
 ]
 
 const trafficStatus = [
-  { location: 'Main Street', status: 'Heavy', color: 'danger' },
-  { location: 'Highway 101', status: 'Moderate', color: 'warning' },
-  { location: 'Beach Road', status: 'Clear', color: 'success' },
-  { location: 'City Center', status: 'Heavy', color: 'danger' },
-  { location: 'Airport Road', status: 'Clear', color: 'success' },
+  { location: 'Galle Road', status: 'Heavy', color: 'danger' },
+  { location: 'Kandy Road', status: 'Moderate', color: 'warning' },
+  { location: 'Marine Drive', status: 'Clear', color: 'success' },
+  { location: 'Colombo City', status: 'Heavy', color: 'danger' },
+  { location: 'Negombo Road', status: 'Clear', color: 'success' },
 ]
 
 export default function TransportationPage() {
