@@ -68,15 +68,15 @@ export default function Footer() {
             <ul className="space-y-2 text-sm">
               <li className="flex items-start space-x-2">
                 <MapPin className="h-4 w-4 mt-1 flex-shrink-0" />
-                <span>123 Smart Street, City Center, SC 12345</span>
+                <span>No.13/9,Basil Boarding House, Rathmalana</span>
               </li>
               <li className="flex items-center space-x-2">
                 <Phone className="h-4 w-4 flex-shrink-0" />
-                <span>+1 (555) 123-4567</span>
+                <span>+94 783839119</span>
               </li>
               <li className="flex items-center space-x-2">
                 <Mail className="h-4 w-4 flex-shrink-0" />
-                <span>info@smartcity.gov</span>
+                <span>nilupulxzx13133@gmail.com</span>
               </li>
             </ul>
           </div>

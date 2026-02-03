@@ -1,3 +1,5 @@
+'use client'
+
 import { Mail, Phone, MapPin, Send, MessageSquare, Globe } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
@@ -6,7 +8,7 @@ const contactMethods = [
   {
     icon: Phone,
     title: 'Phone',
-    value: '+1 (555) 123-4567',
+    value: '+94 783839119',
     description: 'Mon-Fri, 9 AM - 5 PM',
     color: 'text-green-600 dark:text-green-400',
     bgColor: 'bg-green-100 dark:bg-green-900/30',
@@ -14,7 +16,7 @@ const contactMethods = [
   {
     icon: Mail,
     title: 'Email',
-    value: 'info@smartcity.gov',
+    value: 'nilupulxzx13133@gmail.com',
     description: 'We reply within 24 hours',
     color: 'text-blue-600 dark:text-blue-400',
     bgColor: 'bg-blue-100 dark:bg-blue-900/30',
@@ -22,7 +24,7 @@ const contactMethods = [
   {
     icon: MapPin,
     title: 'Address',
-    value: '123 Smart Street, City Center',
+    value: 'No.13/9,Basil Boarding House, Rathmalana',
     description: 'Visit us during office hours',
     color: 'text-purple-600 dark:text-purple-400',
     bgColor: 'bg-purple-100 dark:bg-purple-900/30',
