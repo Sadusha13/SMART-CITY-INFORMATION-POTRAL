@@ -5,7 +5,7 @@ export default function SriLankaPage() {
     <div className="max-w-3xl mx-auto py-10 px-4">
       <h1 className="text-4xl font-bold mb-4 text-center">🇱🇰 Sri Lanka</h1>
       <p className="mb-6 text-lg text-center">
-        Sri Lanka, known as the "Pearl of the Indian Ocean," is a beautiful island nation with a rich cultural heritage, diverse landscapes, and vibrant cities.
+        Sri Lanka, known as the &quot;Pearl of the Indian Ocean,&quot; is a beautiful island nation with a rich cultural heritage, diverse landscapes, and vibrant cities.
       </p>
       <div className="mb-8 flex justify-center">
         <Image src="https://upload.wikimedia.org/wikipedia/commons/1/11/Flag_of_Sri_Lanka.svg" alt="Sri Lanka Flag" width={120} height={80} />
@@ -32,7 +32,7 @@ export default function SriLankaPage() {
         <li>Temple of the Tooth (Kandy)</li>
         <li>Galle Fort</li>
         <li>Yala National Park</li>
-        <li>Adam's Peak</li>
+        <li>Adam&apos;s Peak</li>
       </ul>
       <h2 className="text-2xl font-semibold mb-2">Map</h2>
       <div className="flex justify-center">

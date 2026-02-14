@@ -78,7 +78,7 @@ export default function AboutPage() {
           <CardContent>
             <p className="text-lg text-gray-700 dark:text-gray-300 leading-relaxed">
               To create a unified digital platform that bridges the gap between citizens and city services,
-              making essential information accessible, transparent, and available at everyone's fingertips.
+              making essential information accessible, transparent, and available at everyone&apos;s fingertips.
               We strive to enhance the quality of urban life through innovative technology and user-centered design.
             </p>
           </CardContent>
