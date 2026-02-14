@@ -11,6 +11,11 @@ const sriLankaWeather = [
     feels_like: 34,
     humidity: 70,
     wind_speed: 15,
+    visibility: 10,
+    pressure: 1013,
+    sunrise: '6:00 AM',
+    sunset: '6:30 PM',
+    uv_index: 7,
     icon: Cloud,
   },
   {
