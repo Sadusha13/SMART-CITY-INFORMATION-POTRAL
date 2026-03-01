@@ -17,17 +17,6 @@ export default function Footer() {
               emergency contacts, weather updates, and public services. Building a smarter, more
               connected city for everyone.
             </p>
-            <div className="flex space-x-4">
-              <a href="#" className="hover:text-primary-400 transition-colors">
-                <Facebook className="h-5 w-5" />
-              </a>
-              <a href="#" className="hover:text-primary-400 transition-colors">
-                <Twitter className="h-5 w-5" />
-              </a>
-              <a href="#" className="hover:text-primary-400 transition-colors">
-                <Instagram className="h-5 w-5" />
-              </a>
-            </div>
           </div>
 
           {/* Quick Links */}

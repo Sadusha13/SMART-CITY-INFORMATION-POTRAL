@@ -8,6 +8,7 @@ import { useTheme } from '../ThemeProvider'
 
 const navigation = [
   { name: 'Home', href: '/' },
+  { name: 'Explore Cities', href: '/cities' },
   { name: 'Transportation', href: '/transportation' },
   { name: 'Emergency', href: '/emergency' },
   { name: 'Weather', href: '/weather' },

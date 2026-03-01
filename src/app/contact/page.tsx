@@ -81,7 +81,7 @@ export default function ContactPage() {
               <CardHeader>
                 <CardTitle className="text-2xl flex items-center gap-2">
                   <MessageSquare className="h-6 w-6 text-primary-600" />
-                  Send us a Message
+                  Send me a Message
                 </CardTitle>
                 <CardDescription>
                   Fill out the form below and we'll get back to you as soon as possible
@@ -240,18 +240,16 @@ export default function ContactPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
-                  <Button className="w-full justify-start" variant="outline" size="sm">
-                    📘 Facebook
-                  </Button>
-                  <Button className="w-full justify-start" variant="outline" size="sm">
-                    🐦 Twitter
-                  </Button>
-                  <Button className="w-full justify-start" variant="outline" size="sm">
-                    📷 Instagram
-                  </Button>
-                  <Button className="w-full justify-start" variant="outline" size="sm">
-                    💼 LinkedIn
-                  </Button>
+                  <a href="https://www.linkedin.com/in/sadusha-nilupul13/" target="_blank" rel="noopener noreferrer" className="block">
+                    <Button className="w-full justify-start" variant="outline" size="sm">
+                      💼 LinkedIn
+                    </Button>
+                  </a>
+                  <a href="https://github.com/Sadusha13" target="_blank" rel="noopener noreferrer" className="block">
+                    <Button className="w-full justify-start" variant="outline" size="sm">
+                      💻 Github
+                    </Button>
+                  </a>
                 </div>
               </CardContent>
             </Card>

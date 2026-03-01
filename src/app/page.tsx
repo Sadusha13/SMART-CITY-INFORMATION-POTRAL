@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Bus, AlertCircle, Cloud, Briefcase, Newspaper, Map, TrendingUp, Users, Clock } from 'lucide-react'
+import { Bus, AlertCircle, Cloud, Briefcase, Newspaper, Map, TrendingUp, Users, Clock, Search } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
@@ -82,13 +82,39 @@ export default function HomePage() {
               Access essential city services, real-time information, and emergency contacts
               all in one centralized digital platform.
             </p>
+
+            {/* Global City Search Bar */}
+            <form action="/cities" method="GET" className="max-w-xl mx-auto mb-6">
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 pointer-events-none" />
+                  <input
+                    type="text"
+                    name="q"
+                    placeholder="Search any city in the world..."
+                    className="w-full pl-12 pr-4 py-4 text-base border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none shadow-md transition-all"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="px-6 py-4 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl transition-colors shadow-md"
+                >
+                  Search
+                </button>
+              </div>
+            </form>
+
             <div className="flex flex-wrap gap-4 justify-center">
-              <Button size="lg">
-                Get Started
-              </Button>
-              <Button variant="outline" size="lg">
-                Learn More
-              </Button>
+              <Link href="/cities">
+                <Button variant="outline" size="lg" className="flex items-center gap-2">
+                  🌍 Explore Cities Worldwide
+                </Button>
+              </Link>
+              <Link href="/about">
+                <Button variant="outline" size="lg">
+                  Learn More
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
