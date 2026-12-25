@@ -1,7 +1,17 @@
-import { Trash2, Zap, Droplet, Building2, Calendar, Clock, Phone, MapPin, CheckCircle2 } from 'lucide-react'
+'use client'
+
+import { useState, useEffect } from 'react'
+import { Trash2, Zap, Droplet, Building2, Clock, Phone, MapPin, CheckCircle2, X } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
+
+interface ServiceRecord {
+  id: string
+  type: 'Utility Payment' | 'Issue Report' | 'Service Request'
+  detail: string
+  createdAt: string
+}
 
 const wasteSchedule = [
   { day: 'Monday', type: 'General Waste', area: 'Zone A, B', time: '6:00 AM - 10:00 AM', color: 'bg-gray-500' },
@@ -12,61 +22,99 @@ const wasteSchedule = [
 
 const utilities = [
   {
-    name: 'Electricity Board',
+    name: 'Ceylon Electricity Board (CEB)',
     icon: Zap,
     color: 'text-yellow-600 dark:text-yellow-400',
     bgColor: 'bg-yellow-100 dark:bg-yellow-900/30',
-    phone: '+1 (555) 400-1000',
-    emergency: '+1 (555) 400-9000',
-    address: '100 Power Street, Downtown',
-    hours: 'Mon-Fri: 8 AM - 5 PM',
+    phone: '+94 11 232 4471',
+    emergency: '1987',
+    address: '50 Sir Chittampalam A. Gardiner Mawatha, Colombo 02',
+    hours: 'Mon-Fri: 8:30 AM - 4:15 PM',
   },
   {
-    name: 'Water Supply',
+    name: 'National Water Supply & Drainage Board',
     icon: Droplet,
     color: 'text-blue-600 dark:text-blue-400',
     bgColor: 'bg-blue-100 dark:bg-blue-900/30',
-    phone: '+1 (555) 400-2000',
-    emergency: '+1 (555) 400-9001',
-    address: '200 Aqua Avenue, East Side',
-    hours: 'Mon-Fri: 8 AM - 5 PM',
+    phone: '+94 11 263 8999',
+    emergency: '1939',
+    address: 'Galle Road, Ratmalana',
+    hours: 'Mon-Fri: 8:30 AM - 4:15 PM',
   },
 ]
 
 const governmentOffices = [
   {
-    name: 'City Hall',
+    name: 'Colombo Municipal Council',
     department: 'Municipal Administration',
-    phone: '+1 (555) 500-1000',
-    address: '500 Government Plaza, City Center',
-    hours: 'Mon-Fri: 9 AM - 4 PM',
-    services: ['Birth Certificates', 'Marriage Licenses', 'Property Tax'],
+    phone: '+94 11 269 1191',
+    address: 'Town Hall, Dr C.W.W. Kannangara Mawatha, Colombo 07',
+    hours: 'Mon-Fri: 8:30 AM - 4:15 PM',
+    services: ['Assessment Tax', 'Trade Licenses', 'Public Health'],
   },
   {
-    name: 'Public Works Department',
-    department: 'Infrastructure & Maintenance',
-    phone: '+1 (555) 500-2000',
-    address: '600 Works Road, Industrial Zone',
-    hours: 'Mon-Fri: 8 AM - 5 PM',
-    services: ['Road Repairs', 'Street Lighting', 'Park Maintenance'],
+    name: 'Department of Registration of Persons',
+    department: 'Civil & Identity Services',
+    phone: '+94 11 522 6126',
+    address: 'Suhurupaya, Battaramulla',
+    hours: 'Mon-Fri: 8:30 AM - 4:00 PM',
+    services: ['National ID', 'Verification', 'One-Day Service'],
   },
   {
-    name: 'Planning & Development',
-    department: 'Urban Planning',
-    phone: '+1 (555) 500-3000',
-    address: '700 Development Drive, Downtown',
-    hours: 'Mon-Fri: 9 AM - 4 PM',
-    services: ['Building Permits', 'Zoning', 'Land Use'],
+    name: 'Urban Development Authority (UDA)',
+    department: 'Urban Planning & Permits',
+    phone: '+94 11 287 5916',
+    address: 'Sethsiripaya, Battaramulla',
+    hours: 'Mon-Fri: 8:30 AM - 4:15 PM',
+    services: ['Building Permits', 'Zoning', 'Land Development'],
   },
 ]
 
 const announcements = [
-  { title: 'New Recycling Guidelines', date: '2 days ago', type: 'info' },
-  { title: 'Water Supply Maintenance - Zone C', date: '5 days ago', type: 'warning' },
-  { title: 'Electricity Tariff Update', date: '1 week ago', type: 'info' },
+  { title: 'Sorted Recycling Guidelines Updated', date: '2 days ago' },
+  { title: 'Water Supply Maintenance — Zone C', date: '5 days ago' },
+  { title: 'CEB Online Bill Payment Portal Active', date: '1 week ago' },
 ]
 
+type ActivePanel = 'pay' | 'report' | 'request' | 'history' | null
+
 export default function ServicesPage() {
+  const [activePanel, setActivePanel] = useState<ActivePanel>(null)
+  const [accountRef, setAccountRef] = useState('')
+  const [issueText, setIssueText] = useState('')
+  const [requestServiceType, setRequestServiceType] = useState('Bulky Waste Pickup')
+  const [history, setHistory] = useState<ServiceRecord[]>([])
+  const [confirmation, setConfirmation] = useState('')
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('smartcity_service_history')
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        if (Array.isArray(parsed)) setHistory(parsed)
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [])
+
+  const addRecord = (type: ServiceRecord['type'], detail: string) => {
+    const entry: ServiceRecord = {
+      id: `SC-${Math.floor(100000 + Math.random() * 900000)}`,
+      type,
+      detail,
+      createdAt: new Date().toLocaleString(),
+    }
+    setHistory((prev) => {
+      const next = [entry, ...prev].slice(0, 10)
+      try {
+        localStorage.setItem('smartcity_service_history', JSON.stringify(next))
+      } catch {}
+      return next
+    })
+    setConfirmation(`${type} recorded (Ref: ${entry.id}).`)
+  }
+
   return (
     <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
@@ -91,9 +139,9 @@ export default function ServicesPage() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {wasteSchedule.map((schedule, index) => (
+              {wasteSchedule.map((schedule) => (
                 <div
-                  key={index}
+                  key={schedule.day}
                   className="p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow"
                 >
                   <div className="flex items-center gap-3 mb-3">
@@ -120,7 +168,7 @@ export default function ServicesPage() {
             </div>
             <div className="mt-6 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
               <div className="flex items-start gap-2">
-                <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5" />
+                <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
                 <div>
                   <h4 className="font-medium text-gray-900 dark:text-white mb-1">
                     Recycling Tips
@@ -141,13 +189,13 @@ export default function ServicesPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Utility Services</CardTitle>
-                <CardDescription>Electricity and water service contacts</CardDescription>
+                <CardDescription>Electricity and water service contacts in Sri Lanka</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-6">
-                  {utilities.map((utility, index) => (
+                  {utilities.map((utility) => (
                     <div
-                      key={index}
+                      key={utility.name}
                       className="p-6 rounded-lg border border-gray-200 dark:border-gray-700"
                     >
                       <div className="flex items-start gap-4 mb-4">
@@ -169,18 +217,24 @@ export default function ServicesPage() {
                             <Phone className="h-4 w-4 text-gray-500" />
                             <div>
                               <div className="text-gray-600 dark:text-gray-400">General</div>
-                              <div className="font-semibold text-gray-900 dark:text-white">
+                              <a
+                                href={`tel:${utility.phone.replace(/\s+/g, '')}`}
+                                className="font-semibold text-gray-900 dark:text-white hover:underline"
+                              >
                                 {utility.phone}
-                              </div>
+                              </a>
                             </div>
                           </div>
                           <div className="flex items-center gap-2 text-sm">
                             <Phone className="h-4 w-4 text-red-500" />
                             <div>
-                              <div className="text-gray-600 dark:text-gray-400">Emergency</div>
-                              <div className="font-semibold text-red-600 dark:text-red-400">
+                              <div className="text-gray-600 dark:text-gray-400">24/7 Fault Hotline</div>
+                              <a
+                                href={`tel:${utility.emergency}`}
+                                className="font-semibold text-red-600 dark:text-red-400 hover:underline"
+                              >
                                 {utility.emergency}
-                              </div>
+                              </a>
                             </div>
                           </div>
                         </div>
@@ -198,7 +252,7 @@ export default function ServicesPage() {
             </Card>
           </div>
 
-          {/* Service Announcements */}
+          {/* Service Announcements & Quick Actions */}
           <div>
             <Card>
               <CardHeader>
@@ -207,9 +261,9 @@ export default function ServicesPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {announcements.map((announcement, index) => (
+                  {announcements.map((announcement) => (
                     <div
-                      key={index}
+                      key={announcement.title}
                       className="p-3 rounded-lg bg-gray-50 dark:bg-gray-800"
                     >
                       <div className="font-medium text-sm text-gray-900 dark:text-white mb-1">
@@ -227,20 +281,175 @@ export default function ServicesPage() {
             <Card className="mt-6">
               <CardHeader>
                 <CardTitle>Quick Links</CardTitle>
+                <CardDescription>Log a utility reference, issue, or request</CardDescription>
               </CardHeader>
               <CardContent className="space-y-2">
-                <Button className="w-full justify-start" variant="outline" size="sm">
+                <Button
+                  className="w-full justify-start"
+                  variant={activePanel === 'pay' ? 'primary' : 'outline'}
+                  size="sm"
+                  onClick={() => {
+                    setConfirmation('')
+                    setActivePanel(activePanel === 'pay' ? null : 'pay')
+                  }}
+                >
                   Pay Utility Bill
                 </Button>
-                <Button className="w-full justify-start" variant="outline" size="sm">
+                <Button
+                  className="w-full justify-start"
+                  variant={activePanel === 'report' ? 'primary' : 'outline'}
+                  size="sm"
+                  onClick={() => {
+                    setConfirmation('')
+                    setActivePanel(activePanel === 'report' ? null : 'report')
+                  }}
+                >
                   Report Issue
                 </Button>
-                <Button className="w-full justify-start" variant="outline" size="sm">
+                <Button
+                  className="w-full justify-start"
+                  variant={activePanel === 'request' ? 'primary' : 'outline'}
+                  size="sm"
+                  onClick={() => {
+                    setConfirmation('')
+                    setActivePanel(activePanel === 'request' ? null : 'request')
+                  }}
+                >
                   Request Service
                 </Button>
-                <Button className="w-full justify-start" variant="outline" size="sm">
-                  View History
+                <Button
+                  className="w-full justify-start"
+                  variant={activePanel === 'history' ? 'primary' : 'outline'}
+                  size="sm"
+                  onClick={() => {
+                    setConfirmation('')
+                    setActivePanel(activePanel === 'history' ? null : 'history')
+                  }}
+                >
+                  View History ({history.length})
                 </Button>
+
+                {activePanel === 'pay' && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      if (!accountRef.trim()) return
+                      addRecord('Utility Payment', `Account #${accountRef.trim()}`)
+                      setAccountRef('')
+                    }}
+                    className="mt-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 space-y-2"
+                  >
+                    <div className="flex justify-between items-center text-xs font-semibold">
+                      <span>Log Utility Bill Reference</span>
+                      <button type="button" onClick={() => setActivePanel(null)} aria-label="Close panel">
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      value={accountRef}
+                      onChange={(e) => setAccountRef(e.target.value)}
+                      placeholder="CEB / Water Account No."
+                      className="w-full px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                      required
+                    />
+                    <Button type="submit" size="sm" className="w-full">
+                      Record Payment Reference
+                    </Button>
+                  </form>
+                )}
+
+                {activePanel === 'report' && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      if (!issueText.trim()) return
+                      addRecord('Issue Report', issueText.trim())
+                      setIssueText('')
+                    }}
+                    className="mt-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 space-y-2"
+                  >
+                    <div className="flex justify-between items-center text-xs font-semibold">
+                      <span>Report Public Issue</span>
+                      <button type="button" onClick={() => setActivePanel(null)} aria-label="Close panel">
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <textarea
+                      rows={3}
+                      value={issueText}
+                      onChange={(e) => setIssueText(e.target.value)}
+                      placeholder="Streetlight outage, water leak, road damage..."
+                      className="w-full px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white resize-none"
+                      required
+                    />
+                    <Button type="submit" size="sm" className="w-full">
+                      Submit Report
+                    </Button>
+                  </form>
+                )}
+
+                {activePanel === 'request' && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      addRecord('Service Request', requestServiceType)
+                    }}
+                    className="mt-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 space-y-2"
+                  >
+                    <div className="flex justify-between items-center text-xs font-semibold">
+                      <span>Request Municipal Service</span>
+                      <button type="button" onClick={() => setActivePanel(null)} aria-label="Close panel">
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <select
+                      value={requestServiceType}
+                      onChange={(e) => setRequestServiceType(e.target.value)}
+                      className="w-full px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                    >
+                      <option value="Bulky Waste Pickup">Bulky Waste Pickup</option>
+                      <option value="Tree Trimming Request">Tree Trimming Request</option>
+                      <option value="Drain Cleaning">Drain Cleaning</option>
+                      <option value="Streetlight Inspection">Streetlight Inspection</option>
+                    </select>
+                    <Button type="submit" size="sm" className="w-full">
+                      Create Request
+                    </Button>
+                  </form>
+                )}
+
+                {activePanel === 'history' && (
+                  <div className="mt-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 space-y-2 text-xs">
+                    <div className="flex justify-between items-center font-semibold">
+                      <span>Recent Activity</span>
+                      <button type="button" onClick={() => setActivePanel(null)} aria-label="Close panel">
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                    {history.length === 0 ? (
+                      <p className="text-gray-500">No requests recorded yet.</p>
+                    ) : (
+                      <div className="space-y-2 max-h-48 overflow-y-auto">
+                        {history.map((item) => (
+                          <div key={item.id} className="p-2 rounded bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                            <div className="font-semibold text-primary-600 dark:text-primary-400">
+                              {item.id} • {item.type}
+                            </div>
+                            <div className="text-gray-700 dark:text-gray-300">{item.detail}</div>
+                            <div className="text-gray-400 text-[10px]">{item.createdAt}</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {confirmation && (
+                  <div className="mt-2 p-2.5 rounded-md bg-green-50 dark:bg-green-900/20 text-xs text-green-800 dark:text-green-300">
+                    {confirmation}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
@@ -257,9 +466,9 @@ export default function ServicesPage() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {governmentOffices.map((office, index) => (
+              {governmentOffices.map((office) => (
                 <div
-                  key={index}
+                  key={office.name}
                   className="p-6 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow"
                 >
                   <h3 className="font-semibold text-lg text-gray-900 dark:text-white mb-1">
@@ -271,7 +480,9 @@ export default function ServicesPage() {
                   <div className="space-y-2 mb-4">
                     <div className="flex items-center gap-2 text-sm">
                       <Phone className="h-4 w-4 text-gray-500" />
-                      <span className="text-gray-700 dark:text-gray-300">{office.phone}</span>
+                      <a href={`tel:${office.phone.replace(/\s+/g, '')}`} className="text-gray-700 dark:text-gray-300 hover:underline">
+                        {office.phone}
+                      </a>
                     </div>
                     <div className="flex items-start gap-2 text-sm">
                       <MapPin className="h-4 w-4 text-gray-500 mt-0.5 flex-shrink-0" />
@@ -287,8 +498,8 @@ export default function ServicesPage() {
                       SERVICES
                     </div>
                     <div className="flex flex-wrap gap-1">
-                      {office.services.map((service, idx) => (
-                        <Badge key={idx} variant="default" className="text-xs">
+                      {office.services.map((service) => (
+                        <Badge key={service} variant="default" className="text-xs">
                           {service}
                         </Badge>
                       ))}

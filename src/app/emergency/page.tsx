@@ -1,7 +1,6 @@
 import { Phone, MapPin, Clock, AlertCircle, Hospital, ShieldAlert, Flame, Ambulance } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
-import Button from '@/components/ui/Button'
 
 const emergencyServices = [
   {
@@ -22,20 +21,20 @@ const emergencyServices = [
     bgColor: 'bg-red-100 dark:bg-red-900/30',
     phone: '110',
     alternatePhone: '011-2422222',
-    address: 'Fire Service Headquarters, Colombo 01',
+    address: 'Fire Service Headquarters, Colombo 10',
     availability: '24/7',
     description: 'Fire emergency response and rescue services in Sri Lanka',
   },
   {
-    name: 'Medical Emergency (Ambulance)',
+    name: 'Suwa Seriya Ambulance',
     icon: Ambulance,
     color: 'text-green-600 dark:text-green-400',
     bgColor: 'bg-green-100 dark:bg-green-900/30',
     phone: '1990',
     alternatePhone: '011-3091990',
-    address: 'Island-wide',
+    address: 'Island-wide Free Emergency Ambulance',
     availability: '24/7',
-    description: 'Suwaseriya ambulance and medical emergency services in Sri Lanka',
+    description: 'Free pre-hospital care and emergency ambulance service across Sri Lanka',
   },
   {
     name: 'Disaster Management Centre',
@@ -43,54 +42,58 @@ const emergencyServices = [
     color: 'text-yellow-600 dark:text-yellow-400',
     bgColor: 'bg-yellow-100 dark:bg-yellow-900/30',
     phone: '117',
-    alternatePhone: '011-2670002',
-    address: 'Colombo',
+    alternatePhone: '011-2136136',
+    address: 'Vidya Mawatha, Colombo 07',
     availability: '24/7',
-    description: 'Disaster and crisis management services in Sri Lanka',
+    description: 'National disaster warning and crisis response coordination',
   },
 ]
 
 const hospitals = [
   {
-    name: 'City General Hospital',
-    specialty: 'General & Emergency',
-    phone: '+1 (555) 200-1000',
-    address: '789 Health Avenue, Medical District',
-    distance: '2.3 km',
-    status: 'Open',
+    name: 'National Hospital of Sri Lanka',
+    specialty: 'General, Trauma & Emergency',
+    phone: '+94 11 269 1111',
+    address: 'Regent Street, Colombo 07',
+    lat: 6.9189,
+    lng: 79.8690,
+    status: '24/7 ER',
   },
   {
-    name: 'St. Mary\'s Medical Center',
-    specialty: 'Trauma & Surgery',
-    phone: '+1 (555) 200-2000',
-    address: '321 Care Lane, North District',
-    distance: '4.1 km',
-    status: 'Open',
+    name: 'Colombo South Teaching Hospital',
+    specialty: 'Emergency & General Care',
+    phone: '+94 11 276 3261',
+    address: 'Hospital Road, Kalubowila, Dehiwala',
+    lat: 6.8669,
+    lng: 79.8763,
+    status: '24/7 ER',
   },
   {
-    name: 'Children\'s Hospital',
+    name: 'Lady Ridgeway Hospital for Children',
     specialty: 'Pediatrics',
-    phone: '+1 (555) 200-3000',
-    address: '654 Kids Street, East Side',
-    distance: '3.5 km',
-    status: 'Open',
+    phone: '+94 11 269 3711',
+    address: 'Dr Danister De Silva Mawatha, Colombo 08',
+    lat: 6.9175,
+    lng: 79.8774,
+    status: '24/7 ER',
   },
   {
-    name: 'Community Clinic',
-    specialty: 'Primary Care',
-    phone: '+1 (555) 200-4000',
-    address: '987 Wellness Road, South District',
-    distance: '1.8 km',
-    status: 'Open',
+    name: 'Sri Jayewardenepura General Hospital',
+    specialty: 'Tertiary Care & Surgery',
+    phone: '+94 11 277 8610',
+    address: 'Thalapathpitiya, Nugegoda',
+    lat: 6.8673,
+    lng: 79.9275,
+    status: '24/7 ER',
   },
 ]
 
 const hotlines = [
-  { name: 'Poison Control', number: '+1 (555) 300-1000' },
-  { name: 'Mental Health Crisis', number: '+1 (555) 300-2000' },
-  { name: 'Disaster Helpline', number: '+1 (555) 300-3000' },
-  { name: 'Domestic Violence', number: '+1 (555) 300-4000' },
-  { name: 'Child Protection', number: '+1 (555) 300-5000' },
+  { name: 'National Poisons Info Centre', number: '011-2686143', tel: '+94112686143' },
+  { name: 'Mental Health Helpline (NIMH)', number: '1926', tel: '1926' },
+  { name: 'Child Protection Helpline', number: '1929', tel: '1929' },
+  { name: 'Women’s Helpline', number: '1938', tel: '1938' },
+  { name: 'Tourist Police Colombo', number: '011-2421052', tel: '+94112421052' },
 ]
 
 export default function EmergencyPage() {
@@ -103,7 +106,7 @@ export default function EmergencyPage() {
             Emergency Services
           </h1>
           <p className="text-lg text-gray-600 dark:text-gray-300">
-            Quick access to emergency contacts and critical services
+            Quick access to Sri Lankan emergency contacts, hospitals, and 24/7 helplines
           </p>
         </div>
 
@@ -111,14 +114,14 @@ export default function EmergencyPage() {
         <Card className="mb-8 border-l-4 border-l-red-500 bg-red-50 dark:bg-red-900/20">
           <CardContent className="pt-6">
             <div className="flex items-start gap-3">
-              <AlertCircle className="h-6 w-6 text-red-600 mt-0.5" />
+              <AlertCircle className="h-6 w-6 text-red-600 mt-0.5 flex-shrink-0" />
               <div>
                 <h3 className="font-semibold text-red-900 dark:text-red-300 mb-1 text-lg">
-                  Emergency Dial 911
+                  Sri Lanka Emergency Numbers: 119 (Police) • 1990 (Ambulance) • 110 (Fire)
                 </h3>
                 <p className="text-sm text-red-800 dark:text-red-400">
-                  For immediate life-threatening emergencies, always call 911 first.
-                  This page provides additional contact information and resources.
+                  For immediate life-threatening emergencies in Sri Lanka, dial <strong>119</strong> for Police or{' '}
+                  <strong>1990</strong> for Suwa Seriya Ambulance right away.
                 </p>
               </div>
             </div>
@@ -126,9 +129,9 @@ export default function EmergencyPage() {
         </Card>
 
         {/* Main Emergency Services */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          {emergencyServices.map((service, index) => (
-            <Card key={index} hover className="h-full">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          {emergencyServices.map((service) => (
+            <Card key={service.name} hover className="h-full flex flex-col">
               <CardHeader>
                 <div className={`w-16 h-16 ${service.bgColor} rounded-lg flex items-center justify-center mb-4`}>
                   <service.icon className={`h-8 w-8 ${service.color}`} />
@@ -136,16 +139,16 @@ export default function EmergencyPage() {
                 <CardTitle className="text-xl mb-2">{service.name}</CardTitle>
                 <CardDescription>{service.description}</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="flex-1 flex flex-col justify-between">
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
-                    <Phone className="h-4 w-4 text-gray-500" />
+                    <Phone className="h-4 w-4 text-gray-500 flex-shrink-0" />
                     <div>
                       <div className="text-2xl font-bold text-red-600 dark:text-red-400">
                         {service.phone}
                       </div>
                       <div className="text-sm text-gray-600 dark:text-gray-400">
-                        {service.alternatePhone}
+                        Alt: {service.alternatePhone}
                       </div>
                     </div>
                   </div>
@@ -157,11 +160,14 @@ export default function EmergencyPage() {
                     <Clock className="h-4 w-4 text-gray-500" />
                     <Badge variant="success">{service.availability}</Badge>
                   </div>
-                  <Button className="w-full mt-4">
-                    <Phone className="h-4 w-4 mr-2" />
-                    Call Now
-                  </Button>
                 </div>
+                <a
+                  href={`tel:${service.phone}`}
+                  className="mt-4 w-full inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-base bg-red-600 text-white hover:bg-red-700 transition-colors"
+                >
+                  <Phone className="h-4 w-4 mr-2" />
+                  Call {service.phone}
+                </a>
               </CardContent>
             </Card>
           ))}
@@ -174,19 +180,19 @@ export default function EmergencyPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Hospital className="h-6 w-6 text-green-600" />
-                  Nearby Hospitals
+                  Major Hospitals
                 </CardTitle>
-                <CardDescription>Medical facilities in your area</CardDescription>
+                <CardDescription>Emergency medical facilities in Colombo &amp; suburbs</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {hospitals.map((hospital, index) => (
+                  {hospitals.map((hospital) => (
                     <div
-                      key={index}
-                      className="flex items-start justify-between p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                      key={hospital.name}
+                      className="flex flex-wrap items-start justify-between gap-4 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                     >
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
+                      <div className="flex-1 min-w-[220px]">
+                        <div className="flex items-center gap-2 mb-2 flex-wrap">
                           <h3 className="font-semibold text-gray-900 dark:text-white">
                             {hospital.name}
                           </h3>
@@ -197,19 +203,26 @@ export default function EmergencyPage() {
                         </p>
                         <div className="space-y-1 text-sm text-gray-600 dark:text-gray-400">
                           <div className="flex items-center gap-2">
-                            <Phone className="h-3 w-3" />
-                            {hospital.phone}
+                            <Phone className="h-3.5 w-3.5" />
+                            <a href={`tel:${hospital.phone.replace(/\s+/g, '')}`} className="hover:underline">
+                              {hospital.phone}
+                            </a>
                           </div>
                           <div className="flex items-center gap-2">
-                            <MapPin className="h-3 w-3" />
-                            {hospital.address} • {hospital.distance} away
+                            <MapPin className="h-3.5 w-3.5" />
+                            {hospital.address}
                           </div>
                         </div>
                       </div>
-                      <Button size="sm" variant="outline">
+                      <a
+                        href={`https://www.openstreetmap.org/directions?to=${hospital.lat}%2C${hospital.lng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center font-medium rounded-md px-3 py-1.5 text-sm border-2 border-primary-600 text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
+                      >
                         <MapPin className="h-4 w-4 mr-1" />
                         Navigate
-                      </Button>
+                      </a>
                     </div>
                   ))}
                 </div>
@@ -222,14 +235,15 @@ export default function EmergencyPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Important Hotlines</CardTitle>
-                <CardDescription>24/7 support services</CardDescription>
+                <CardDescription>24/7 national support services</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {hotlines.map((hotline, index) => (
-                    <div
-                      key={index}
-                      className="p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50"
+                  {hotlines.map((hotline) => (
+                    <a
+                      key={hotline.name}
+                      href={`tel:${hotline.tel}`}
+                      className="block p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                     >
                       <div className="font-medium text-sm text-gray-900 dark:text-white mb-1">
                         {hotline.name}
@@ -237,7 +251,7 @@ export default function EmergencyPage() {
                       <div className="text-sm text-primary-600 dark:text-primary-400 font-semibold">
                         {hotline.number}
                       </div>
-                    </div>
+                    </a>
                   ))}
                 </div>
               </CardContent>
@@ -255,15 +269,15 @@ export default function EmergencyPage() {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-primary-600 mt-0.5">•</span>
-                    <span>Know your exact location</span>
+                    <span>Know your exact location and nearest landmark</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-primary-600 mt-0.5">•</span>
-                    <span>Keep emergency numbers saved</span>
+                    <span>Keep 119, 1990, and 110 saved in speed dial</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-primary-600 mt-0.5">•</span>
-                    <span>Have a first aid kit ready</span>
+                    <span>Have a basic first aid kit ready</span>
                   </li>
                 </ul>
               </CardContent>

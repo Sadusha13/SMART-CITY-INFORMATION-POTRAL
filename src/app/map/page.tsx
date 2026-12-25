@@ -1,39 +1,264 @@
 'use client'
 
-import { MapPin, Hospital, School, Bus, ShoppingBag, Building2, Coffee, ParkingSquare } from 'lucide-react'
+import { useState, useEffect, useMemo } from 'react'
+import {
+  MapPin,
+  Hospital,
+  School,
+  Bus,
+  ShoppingBag,
+  Building2,
+  Trees,
+  ParkingSquare,
+  Search,
+  Star,
+  Navigation,
+  LocateFixed,
+} from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
-import { useState } from 'react'
+import LeafletCityMap, { type MapLocation } from '@/components/LeafletCityMap'
 
-const locations = [
-  { name: 'City General Hospital', type: 'hospital', icon: Hospital, lat: 40.7128, lng: -74.0060, color: 'text-red-600', bgColor: 'bg-red-100' },
-  { name: 'Central High School', type: 'school', icon: School, lat: 40.7580, lng: -73.9855, color: 'text-blue-600', bgColor: 'bg-blue-100' },
-  { name: 'Main Bus Terminal', type: 'transport', icon: Bus, lat: 40.7589, lng: -73.9851, color: 'text-green-600', bgColor: 'bg-green-100' },
-  { name: 'Downtown Mall', type: 'shopping', icon: ShoppingBag, lat: 40.7614, lng: -73.9776, color: 'text-purple-600', bgColor: 'bg-purple-100' },
-  { name: 'City Hall', type: 'government', icon: Building2, lat: 40.7127, lng: -74.0059, color: 'text-yellow-600', bgColor: 'bg-yellow-100' },
-  { name: 'St. Mary\'s Hospital', type: 'hospital', icon: Hospital, lat: 40.7489, lng: -73.9680, color: 'text-red-600', bgColor: 'bg-red-100' },
-  { name: 'Public Library', type: 'education', icon: School, lat: 40.7532, lng: -73.9822, color: 'text-blue-600', bgColor: 'bg-blue-100' },
-  { name: 'North Station', type: 'transport', icon: Bus, lat: 40.7767, lng: -73.9549, color: 'text-green-600', bgColor: 'bg-green-100' },
-  { name: 'Community Center', type: 'community', icon: Coffee, lat: 40.7282, lng: -73.9942, color: 'text-orange-600', bgColor: 'bg-orange-100' },
-  { name: 'Central Parking', type: 'parking', icon: ParkingSquare, lat: 40.7505, lng: -73.9934, color: 'text-gray-600', bgColor: 'bg-gray-100' },
+interface CityPlace extends MapLocation {
+  icon: typeof Hospital
+  color: string
+  bgColor: string
+}
+
+const locations: CityPlace[] = [
+  {
+    id: 'national-hospital',
+    name: 'National Hospital of Sri Lanka',
+    type: 'hospital',
+    address: 'Regent Street, Colombo 07',
+    icon: Hospital,
+    lat: 6.9189,
+    lng: 79.8690,
+    color: 'text-red-600',
+    bgColor: 'bg-red-100',
+    markerHex: '#dc2626',
+  },
+  {
+    id: 'asiri-surgical',
+    name: 'Asiri Surgical Hospital',
+    type: 'hospital',
+    address: '21 Kirimandala Mawatha, Colombo 05',
+    icon: Hospital,
+    lat: 6.8935,
+    lng: 79.8763,
+    color: 'text-red-600',
+    bgColor: 'bg-red-100',
+    markerHex: '#dc2626',
+  },
+  {
+    id: 'royal-college',
+    name: 'Royal College Colombo',
+    type: 'school',
+    address: 'Rajakeeya Mawatha, Colombo 07',
+    icon: School,
+    lat: 6.9052,
+    lng: 79.8617,
+    color: 'text-blue-600',
+    bgColor: 'bg-blue-100',
+    markerHex: '#2563eb',
+  },
+  {
+    id: 'public-library',
+    name: 'Colombo Public Library',
+    type: 'education',
+    address: '15 Sir Marcus Fernando Mawatha, Colombo 07',
+    icon: School,
+    lat: 6.9114,
+    lng: 79.8614,
+    color: 'text-blue-600',
+    bgColor: 'bg-blue-100',
+    markerHex: '#2563eb',
+  },
+  {
+    id: 'fort-station',
+    name: 'Colombo Fort Railway Station',
+    type: 'transport',
+    address: 'Olcott Mawatha, Colombo 01',
+    icon: Bus,
+    lat: 6.9338,
+    lng: 79.8500,
+    color: 'text-green-600',
+    bgColor: 'bg-green-100',
+    markerHex: '#16a34a',
+  },
+  {
+    id: 'pettah-bus',
+    name: 'Pettah Central Bus Stand',
+    type: 'transport',
+    address: 'Bastian Mawatha, Colombo 11',
+    icon: Bus,
+    lat: 6.9351,
+    lng: 79.8548,
+    color: 'text-green-600',
+    bgColor: 'bg-green-100',
+    markerHex: '#16a34a',
+  },
+  {
+    id: 'one-galle-face',
+    name: 'One Galle Face Mall',
+    type: 'shopping',
+    address: '1A Centre Road, Colombo 02',
+    icon: ShoppingBag,
+    lat: 6.9271,
+    lng: 79.8449,
+    color: 'text-purple-600',
+    bgColor: 'bg-purple-100',
+    markerHex: '#9333ea',
+  },
+  {
+    id: 'town-hall',
+    name: 'Colombo Municipal Council (Town Hall)',
+    type: 'government',
+    address: 'Dr C.W.W. Kannangara Mawatha, Colombo 07',
+    icon: Building2,
+    lat: 6.9158,
+    lng: 79.8634,
+    color: 'text-yellow-600',
+    bgColor: 'bg-yellow-100',
+    markerHex: '#ca8a04',
+  },
+  {
+    id: 'viharamahadevi-park',
+    name: 'Viharamahadevi Park',
+    type: 'community',
+    address: 'Cinnamon Gardens, Colombo 07',
+    icon: Trees,
+    lat: 6.9136,
+    lng: 79.8617,
+    color: 'text-orange-600',
+    bgColor: 'bg-orange-100',
+    markerHex: '#ea580c',
+  },
+  {
+    id: 'galle-face-parking',
+    name: 'Galle Face Public Parking',
+    type: 'parking',
+    address: 'Galle Face Center Road, Colombo 01',
+    icon: ParkingSquare,
+    lat: 6.9245,
+    lng: 79.8453,
+    color: 'text-gray-600',
+    bgColor: 'bg-gray-100',
+    markerHex: '#4b5563',
+  },
 ]
 
-const categories = [
-  { name: 'All', count: locations.length, color: 'default' },
-  { name: 'Hospital', count: locations.filter(l => l.type === 'hospital').length, color: 'danger' },
-  { name: 'School', count: locations.filter(l => l.type === 'school' || l.type === 'education').length, color: 'info' },
-  { name: 'Transport', count: locations.filter(l => l.type === 'transport').length, color: 'success' },
-  { name: 'Shopping', count: locations.filter(l => l.type === 'shopping').length, color: 'default' },
-  { name: 'Government', count: locations.filter(l => l.type === 'government').length, color: 'warning' },
-]
+type CategoryKey = 'All' | 'Hospital' | 'Education' | 'Transport' | 'Shopping' | 'Government' | 'Community' | 'Parking' | 'Favorites'
+
+function matchesCategory(loc: CityPlace, category: CategoryKey, favorites: string[]): boolean {
+  if (category === 'All') return true
+  if (category === 'Favorites') return favorites.includes(loc.id)
+  if (category === 'Education') return loc.type === 'school' || loc.type === 'education'
+  return loc.type === category.toLowerCase()
+}
+
+function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371
+  const dLat = ((lat2 - lat1) * Math.PI) / 180
+  const dLon = ((lon2 - lon1) * Math.PI) / 180
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2)
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+}
 
 export default function MapPage() {
-  const [selectedCategory, setSelectedCategory] = useState('All')
-  const [selectedLocation, setSelectedLocation] = useState<typeof locations[0] | null>(null)
+  const [selectedCategory, setSelectedCategory] = useState<CategoryKey>('All')
+  const [searchTerm, setSearchTerm] = useState('')
+  const [selectedLocation, setSelectedLocation] = useState<CityPlace | null>(null)
+  const [favorites, setFavorites] = useState<string[]>([])
+  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null)
+  const [geoStatus, setGeoStatus] = useState('')
 
-  const filteredLocations = selectedCategory === 'All'
-    ? locations
-    : locations.filter(l => l.type.toLowerCase() === selectedCategory.toLowerCase())
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('smartcity_map_favorites')
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        if (Array.isArray(parsed)) setFavorites(parsed)
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [])
+
+  const toggleFavorite = (id: string) => {
+    setFavorites((prev) => {
+      const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      try {
+        localStorage.setItem('smartcity_map_favorites', JSON.stringify(next))
+      } catch {
+        // Ignore storage errors
+      }
+      return next
+    })
+  }
+
+  const locateMe = () => {
+    if (!navigator.geolocation) {
+      setGeoStatus('Geolocation is not supported by your browser.')
+      return
+    }
+    setGeoStatus('Locating...')
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setUserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+        setGeoStatus('Sorted by distance from your location.')
+      },
+      () => {
+        setGeoStatus('Unable to access your location.')
+      }
+    )
+  }
+
+  const categories: { name: CategoryKey; count: number }[] = [
+    { name: 'All', count: locations.length },
+    { name: 'Hospital', count: locations.filter((l) => matchesCategory(l, 'Hospital', favorites)).length },
+    { name: 'Education', count: locations.filter((l) => matchesCategory(l, 'Education', favorites)).length },
+    { name: 'Transport', count: locations.filter((l) => matchesCategory(l, 'Transport', favorites)).length },
+    { name: 'Shopping', count: locations.filter((l) => matchesCategory(l, 'Shopping', favorites)).length },
+    { name: 'Government', count: locations.filter((l) => matchesCategory(l, 'Government', favorites)).length },
+    { name: 'Community', count: locations.filter((l) => matchesCategory(l, 'Community', favorites)).length },
+    { name: 'Parking', count: locations.filter((l) => matchesCategory(l, 'Parking', favorites)).length },
+    { name: 'Favorites', count: favorites.length },
+  ]
+
+  const filteredLocations = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase()
+    const list = locations.filter((l) => {
+      const catMatch = matchesCategory(l, selectedCategory, favorites)
+      const searchMatch =
+        !q ||
+        l.name.toLowerCase().includes(q) ||
+        l.address.toLowerCase().includes(q) ||
+        l.type.toLowerCase().includes(q)
+      return catMatch && searchMatch
+    })
+
+    if (userCoords) {
+      return [...list].sort(
+        (a, b) =>
+          distanceKm(userCoords.lat, userCoords.lng, a.lat, a.lng) -
+          distanceKm(userCoords.lat, userCoords.lng, b.lat, b.lng)
+      )
+    }
+    return list
+  }, [selectedCategory, searchTerm, favorites, userCoords])
+
+  // Clear selection if filtered out
+  useEffect(() => {
+    if (selectedLocation && !filteredLocations.some((l) => l.id === selectedLocation.id)) {
+      setSelectedLocation(null)
+    }
+  }, [filteredLocations, selectedLocation])
 
   return (
     <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
@@ -44,25 +269,52 @@ export default function MapPage() {
             Interactive City Map
           </h1>
           <p className="text-lg text-gray-600 dark:text-gray-300">
-            Find important locations across the city
+            Explore hospitals, schools, transport hubs, and civic landmarks across Colombo
           </p>
         </div>
 
+        {/* Search & Geolocation Bar */}
+        <div className="flex flex-col sm:flex-row gap-3 mb-6">
+          <div className="relative flex-1">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search places by name, address, or type..."
+              aria-label="Search city locations"
+              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 outline-none"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={locateMe}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium transition-colors"
+          >
+            <LocateFixed className="h-4 w-4" />
+            Search Nearby
+          </button>
+        </div>
+        {geoStatus && (
+          <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">{geoStatus}</p>
+        )}
+
         {/* Category Filter */}
         <div className="mb-6">
-          <div className="flex flex-wrap gap-3">
-            {categories.map((category, index) => (
+          <div className="flex flex-wrap gap-2.5">
+            {categories.map((category) => (
               <button
-                key={index}
+                type="button"
+                key={category.name}
                 onClick={() => setSelectedCategory(category.name)}
-                className={`px-4 py-2 rounded-lg font-medium transition-all ${
+                className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-all ${
                   selectedCategory === category.name
                     ? 'bg-primary-600 text-white shadow-md'
                     : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
                 }`}
               >
                 {category.name}
-                <span className="ml-2 px-2 py-0.5 rounded-full bg-white/20 text-xs">
+                <span className="ml-2 px-2 py-0.5 rounded-full bg-black/10 dark:bg-white/20 text-xs">
                   {category.count}
                 </span>
               </button>
@@ -71,95 +323,77 @@ export default function MapPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Map Display (Simulated) */}
+          {/* Interactive Leaflet Map */}
           <div className="lg:col-span-2">
             <Card>
-              <CardHeader>
-                <CardTitle>City Map</CardTitle>
-                <CardDescription>Click on markers to view details</CardDescription>
+              <CardHeader className="flex flex-row items-center justify-between flex-wrap gap-2">
+                <div>
+                  <CardTitle>Colombo City Map</CardTitle>
+                  <CardDescription>Click any marker or list item to inspect and get directions</CardDescription>
+                </div>
+                {selectedLocation && (
+                  <a
+                    href={`https://www.openstreetmap.org/directions?to=${selectedLocation.lat}%2C${selectedLocation.lng}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 text-white rounded-md text-xs font-medium hover:bg-primary-700 transition-colors"
+                  >
+                    <Navigation className="h-3.5 w-3.5" />
+                    Get Directions to {selectedLocation.name}
+                  </a>
+                )}
               </CardHeader>
               <CardContent>
-                {/* Simulated Map */}
-                <div className="relative w-full h-[600px] bg-gradient-to-br from-green-100 via-blue-100 to-yellow-100 dark:from-green-900/20 dark:via-blue-900/20 dark:to-yellow-900/20 rounded-lg overflow-hidden">
-                  {/* Grid Pattern */}
-                  <div className="absolute inset-0 opacity-10">
-                    <div className="grid grid-cols-12 grid-rows-12 h-full">
-                      {[...Array(144)].map((_, i) => (
-                        <div key={i} className="border border-gray-400"></div>
-                      ))}
-                    </div>
-                  </div>
+                <LeafletCityMap
+                  locations={filteredLocations}
+                  selectedLocation={selectedLocation}
+                  userCoords={userCoords}
+                  onSelectLocation={(loc) => {
+                    const matched = locations.find((l) => l.id === loc.id) ?? null
+                    setSelectedLocation(matched)
+                  }}
+                />
 
-                  {/* Location Markers */}
-                  {filteredLocations.map((location, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setSelectedLocation(location)}
-                      className={`absolute transform -translate-x-1/2 -translate-y-1/2 ${location.bgColor} p-3 rounded-full shadow-lg hover:scale-110 transition-all cursor-pointer ${
-                        selectedLocation?.name === location.name ? 'ring-4 ring-primary-600 scale-110' : ''
-                      }`}
-                      style={{
-                        left: `${20 + (index % 5) * 15}%`,
-                        top: `${15 + Math.floor(index / 5) * 20}%`,
-                      }}
-                      title={location.name}
-                    >
-                      <location.icon className={`h-6 w-6 ${location.color}`} />
-                    </button>
-                  ))}
-
-                  {/* Legend */}
-                  <div className="absolute bottom-4 left-4 bg-white dark:bg-gray-800 rounded-lg p-4 shadow-lg max-w-xs">
-                    <h4 className="font-semibold text-gray-900 dark:text-white mb-2 text-sm">
-                      Map Legend
-                    </h4>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="flex items-center gap-2">
-                        <Hospital className="h-4 w-4 text-red-600" />
-                        <span className="text-gray-700 dark:text-gray-300">Hospital</span>
+                {selectedLocation && (
+                  <div className="mt-4 p-4 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className={`${selectedLocation.bgColor} p-2.5 rounded-lg`}>
+                        <selectedLocation.icon className={`h-5 w-5 ${selectedLocation.color}`} />
                       </div>
-                      <div className="flex items-center gap-2">
-                        <School className="h-4 w-4 text-blue-600" />
-                        <span className="text-gray-700 dark:text-gray-300">Education</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Bus className="h-4 w-4 text-green-600" />
-                        <span className="text-gray-700 dark:text-gray-300">Transport</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Building2 className="h-4 w-4 text-yellow-600" />
-                        <span className="text-gray-700 dark:text-gray-300">Government</span>
+                      <div>
+                        <h4 className="font-semibold text-gray-900 dark:text-white text-sm">
+                          {selectedLocation.name}
+                        </h4>
+                        <p className="text-xs text-gray-600 dark:text-gray-400">
+                          {selectedLocation.address} • {selectedLocation.lat.toFixed(4)}° N, {selectedLocation.lng.toFixed(4)}° E
+                        </p>
                       </div>
                     </div>
-                  </div>
-
-                  {/* Selected Location Info */}
-                  {selectedLocation && (
-                    <div className="absolute top-4 right-4 bg-white dark:bg-gray-800 rounded-lg p-4 shadow-lg max-w-xs">
-                      <div className="flex items-center gap-3 mb-2">
-                        <div className={`${selectedLocation.bgColor} p-2 rounded-lg`}>
-                          <selectedLocation.icon className={`h-5 w-5 ${selectedLocation.color}`} />
-                        </div>
-                        <div>
-                          <h4 className="font-semibold text-gray-900 dark:text-white text-sm">
-                            {selectedLocation.name}
-                          </h4>
-                          <Badge variant="info" className="text-xs mt-1">
-                            {selectedLocation.type}
-                          </Badge>
-                        </div>
-                      </div>
-                      <div className="text-xs text-gray-600 dark:text-gray-400 mb-3">
-                        Coordinates: {selectedLocation.lat.toFixed(4)}, {selectedLocation.lng.toFixed(4)}
-                      </div>
+                    <div className="flex items-center gap-2">
                       <button
-                        className="w-full px-3 py-1.5 bg-primary-600 text-white rounded-md text-xs font-medium hover:bg-primary-700 transition-colors"
+                        type="button"
+                        onClick={() => toggleFavorite(selectedLocation.id)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-gray-300 dark:border-gray-600 text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
                       >
-                        Get Directions
+                        <Star
+                          className={`h-3.5 w-3.5 ${
+                            favorites.includes(selectedLocation.id) ? 'fill-yellow-400 text-yellow-500' : 'text-gray-400'
+                          }`}
+                        />
+                        {favorites.includes(selectedLocation.id) ? 'Saved' : 'Save'}
                       </button>
+                      <a
+                        href={`https://www.openstreetmap.org/directions?to=${selectedLocation.lat}%2C${selectedLocation.lng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary-600 text-white rounded-md text-xs font-medium hover:bg-primary-700 transition-colors"
+                      >
+                        <Navigation className="h-3.5 w-3.5" />
+                        Get Directions
+                      </a>
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
@@ -170,77 +404,74 @@ export default function MapPage() {
               <CardHeader>
                 <CardTitle>Locations</CardTitle>
                 <CardDescription>
-                  {filteredLocations.length} places found
+                  {filteredLocations.length} {filteredLocations.length === 1 ? 'place' : 'places'} found
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-2 max-h-[600px] overflow-y-auto">
-                  {filteredLocations.map((location, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setSelectedLocation(location)}
-                      className={`w-full p-3 rounded-lg text-left transition-all ${
-                        selectedLocation?.name === location.name
-                          ? 'bg-primary-100 dark:bg-primary-900 border border-primary-600'
-                          : 'bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className={`${location.bgColor} p-2 rounded-lg flex-shrink-0`}>
-                          <location.icon className={`h-5 w-5 ${location.color}`} />
+                {filteredLocations.length === 0 ? (
+                  <p className="text-sm text-gray-500 dark:text-gray-400 py-8 text-center">
+                    No matching places found.
+                  </p>
+                ) : (
+                  <div className="space-y-2 max-h-[560px] overflow-y-auto">
+                    {filteredLocations.map((location) => {
+                      const isFav = favorites.includes(location.id)
+                      const dist = userCoords
+                        ? `${distanceKm(userCoords.lat, userCoords.lng, location.lat, location.lng).toFixed(1)} km`
+                        : null
+
+                      return (
+                        <div
+                          key={location.id}
+                          className={`w-full p-3 rounded-lg transition-all flex items-center gap-2 ${
+                            selectedLocation?.id === location.id
+                              ? 'bg-primary-100 dark:bg-primary-900 border border-primary-600'
+                              : 'bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setSelectedLocation(location)}
+                            className="flex items-center gap-3 flex-1 min-w-0 text-left"
+                          >
+                            <div className={`${location.bgColor} p-2 rounded-lg flex-shrink-0`}>
+                              <location.icon className={`h-5 w-5 ${location.color}`} />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="font-medium text-sm text-gray-900 dark:text-white truncate">
+                                {location.name}
+                              </div>
+                              <div className="flex items-center gap-2 mt-1">
+                                <Badge variant="default" className="text-xs">
+                                  {location.type}
+                                </Badge>
+                                {dist && (
+                                  <span className="text-xs text-primary-600 dark:text-primary-400 font-medium">
+                                    {dist}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleFavorite(location.id)}
+                            aria-label={isFav ? `Remove ${location.name} from favorites` : `Save ${location.name} to favorites`}
+                            className="p-1.5 rounded-md hover:bg-black/5 dark:hover:bg-white/10"
+                          >
+                            <Star
+                              className={`h-4 w-4 ${isFav ? 'fill-yellow-400 text-yellow-500' : 'text-gray-400'}`}
+                            />
+                          </button>
+                          <MapPin className="h-4 w-4 text-gray-400 flex-shrink-0" />
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="font-medium text-sm text-gray-900 dark:text-white truncate">
-                            {location.name}
-                          </div>
-                          <div className="flex items-center gap-2 mt-1">
-                            <Badge variant="default" className="text-xs">
-                              {location.type}
-                            </Badge>
-                          </div>
-                        </div>
-                        <MapPin className="h-4 w-4 text-gray-400 flex-shrink-0" />
-                      </div>
-                    </button>
-                  ))}
-                </div>
+                      )
+                    })}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
-        </div>
-
-        {/* Map Features Info */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Search Nearby</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Find hospitals, schools, and services near your current location.
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Get Directions</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Navigate to any important city location with step-by-step directions.
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Save Favorites</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Mark frequently visited places for quick access later.
-              </p>
-            </CardContent>
-          </Card>
         </div>
       </div>
     </div>

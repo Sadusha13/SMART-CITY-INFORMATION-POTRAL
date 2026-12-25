@@ -1,5 +1,19 @@
 import Link from 'next/link'
-import { Building2, Facebook, Twitter, Instagram, Mail, Phone, MapPin } from 'lucide-react'
+import { Building2, Mail, Phone, MapPin } from 'lucide-react'
+
+const quickLinks = [
+  { name: 'Home', href: '/' },
+  { name: 'Explore Cities', href: '/cities' },
+  { name: 'Sri Lanka', href: '/sri-lanka' },
+  { name: 'Transportation', href: '/transportation' },
+  { name: 'Emergency Services', href: '/emergency' },
+  { name: 'Weather', href: '/weather' },
+  { name: 'Public Services', href: '/services' },
+  { name: 'City News', href: '/news' },
+  { name: 'City Map', href: '/map' },
+  { name: 'About Us', href: '/about' },
+  { name: 'Contact', href: '/contact' },
+]
 
 export default function Footer() {
   return (
@@ -12,7 +26,7 @@ export default function Footer() {
               <Building2 className="h-8 w-8 text-primary-400" />
               <span className="text-xl font-bold text-white">Smart City Portal</span>
             </div>
-            <p className="text-sm text-gray-400 mb-4">
+            <p className="text-sm text-gray-400 mb-4 max-w-md">
               Your centralized hub for accessing essential city services including transportation,
               emergency contacts, weather updates, and public services. Building a smarter, more
               connected city for everyone.
@@ -22,32 +36,14 @@ export default function Footer() {
           {/* Quick Links */}
           <div>
             <h3 className="text-white font-semibold mb-4">Quick Links</h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/" className="hover:text-primary-400 transition-colors">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link href="/transportation" className="hover:text-primary-400 transition-colors">
-                  Transportation
-                </Link>
-              </li>
-              <li>
-                <Link href="/emergency" className="hover:text-primary-400 transition-colors">
-                  Emergency Services
-                </Link>
-              </li>
-              <li>
-                <Link href="/services" className="hover:text-primary-400 transition-colors">
-                  Public Services
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="hover:text-primary-400 transition-colors">
-                  About Us
-                </Link>
-              </li>
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+              {quickLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="hover:text-primary-400 transition-colors">
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -57,15 +53,19 @@ export default function Footer() {
             <ul className="space-y-2 text-sm">
               <li className="flex items-start space-x-2">
                 <MapPin className="h-4 w-4 mt-1 flex-shrink-0" />
-                <span>No.13/9,Basil Boarding House, Rathmalana</span>
+                <span>No. 13/9, Basil Boarding House, Rathmalana</span>
               </li>
               <li className="flex items-center space-x-2">
                 <Phone className="h-4 w-4 flex-shrink-0" />
-                <span>+94 783839119</span>
+                <a href="tel:+94783839119" className="hover:text-primary-400 transition-colors">
+                  +94 783839119
+                </a>
               </li>
               <li className="flex items-center space-x-2">
                 <Mail className="h-4 w-4 flex-shrink-0" />
-                <span>nilupulxzx13133@gmail.com</span>
+                <a href="mailto:nilupulxzx13133@gmail.com" className="hover:text-primary-400 transition-colors">
+                  nilupulxzx13133@gmail.com
+                </a>
               </li>
             </ul>
           </div>

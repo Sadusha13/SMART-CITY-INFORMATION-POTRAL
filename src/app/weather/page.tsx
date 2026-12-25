@@ -1,11 +1,47 @@
-import { Cloud, CloudRain, CloudSnow, Sun, Wind, Droplets, Eye, Sunrise, Sunset, Thermometer } from 'lucide-react'
+'use client'
+
+import { useState, useEffect } from 'react'
+import { Cloud, CloudRain, Sun, Wind, Droplets, Eye, Sunrise, Sunset, Thermometer, MapPin, RefreshCw } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
 
+interface CityWeather {
+  city: string
+  lat: number
+  lon: number
+  temperature: number
+  condition: string
+  feels_like: number
+  humidity: number
+  wind_speed: number
+  visibility: number
+  pressure: number
+  sunrise: string
+  sunset: string
+  uv_index: number
+  weatherCode: number
+}
 
-const sriLankaWeather = [
+interface HourlyItem {
+  time: string
+  temp: number
+  weatherCode: number
+}
+
+interface DailyItem {
+  day: string
+  high: number
+  low: number
+  condition: string
+  weatherCode: number
+  precipitation: number
+}
+
+const initialSriLankaWeather: CityWeather[] = [
   {
     city: 'Colombo',
+    lat: 6.9271,
+    lon: 79.8612,
     temperature: 31,
     condition: 'Partly Cloudy',
     feels_like: 34,
@@ -16,12 +52,14 @@ const sriLankaWeather = [
     sunrise: '6:05 AM',
     sunset: '6:20 PM',
     uv_index: 8,
-    icon: Cloud,
+    weatherCode: 2,
   },
   {
     city: 'Kandy',
+    lat: 7.2906,
+    lon: 80.6337,
     temperature: 27,
-    condition: 'Rainy',
+    condition: 'Moderate Rain',
     feels_like: 28,
     humidity: 80,
     wind_speed: 10,
@@ -30,12 +68,14 @@ const sriLankaWeather = [
     sunrise: '6:10 AM',
     sunset: '6:25 PM',
     uv_index: 5,
-    icon: CloudRain,
+    weatherCode: 63,
   },
   {
     city: 'Galle',
+    lat: 6.0535,
+    lon: 80.221,
     temperature: 30,
-    condition: 'Sunny',
+    condition: 'Clear Sky',
     feels_like: 33,
     humidity: 75,
     wind_speed: 12,
@@ -44,12 +84,14 @@ const sriLankaWeather = [
     sunrise: '6:08 AM',
     sunset: '6:22 PM',
     uv_index: 9,
-    icon: Sun,
+    weatherCode: 0,
   },
   {
     city: 'Jaffna',
+    lat: 9.6615,
+    lon: 80.0255,
     temperature: 32,
-    condition: 'Sunny',
+    condition: 'Clear Sky',
     feels_like: 35,
     humidity: 65,
     wind_speed: 18,
@@ -58,12 +100,14 @@ const sriLankaWeather = [
     sunrise: '6:12 AM',
     sunset: '6:28 PM',
     uv_index: 10,
-    icon: Sun,
+    weatherCode: 0,
   },
   {
     city: 'Anuradhapura',
+    lat: 8.3114,
+    lon: 80.4037,
     temperature: 34,
-    condition: 'Sunny',
+    condition: 'Clear Sky',
     feels_like: 37,
     humidity: 60,
     wind_speed: 20,
@@ -72,46 +116,202 @@ const sriLankaWeather = [
     sunrise: '6:15 AM',
     sunset: '6:30 PM',
     uv_index: 11,
-    icon: Sun,
+    weatherCode: 0,
   },
 ]
 
+const fallbackHourly: HourlyItem[] = [
+  { time: '12 PM', temp: 31, weatherCode: 2 },
+  { time: '1 PM', temp: 32, weatherCode: 0 },
+  { time: '2 PM', temp: 33, weatherCode: 0 },
+  { time: '3 PM', temp: 34, weatherCode: 0 },
+  { time: '4 PM', temp: 33, weatherCode: 2 },
+  { time: '5 PM', temp: 32, weatherCode: 2 },
+  { time: '6 PM', temp: 30, weatherCode: 2 },
+  { time: '7 PM', temp: 29, weatherCode: 2 },
+]
 
-const hourlyForecast = [
-  { time: '12 PM', temp: 31, icon: Cloud },
-  { time: '1 PM', temp: 32, icon: Sun },
-  { time: '2 PM', temp: 33, icon: Sun },
-  { time: '3 PM', temp: 34, icon: Sun },
-  { time: '4 PM', temp: 33, icon: Cloud },
-  { time: '5 PM', temp: 32, icon: Cloud },
-  { time: '6 PM', temp: 30, icon: Cloud },
-  { time: '7 PM', temp: 29, icon: Cloud },
-];
+const fallbackDaily: DailyItem[] = [
+  { day: 'Today', high: 31, low: 26, condition: 'Partly Cloudy', weatherCode: 2, precipitation: 20 },
+  { day: 'Tomorrow', high: 32, low: 27, condition: 'Clear Sky', weatherCode: 0, precipitation: 5 },
+  { day: 'Day 3', high: 30, low: 25, condition: 'Moderate Rain', weatherCode: 63, precipitation: 80 },
+  { day: 'Day 4', high: 29, low: 24, condition: 'Overcast', weatherCode: 3, precipitation: 30 },
+  { day: 'Day 5', high: 31, low: 26, condition: 'Partly Cloudy', weatherCode: 2, precipitation: 15 },
+  { day: 'Day 6', high: 33, low: 27, condition: 'Clear Sky', weatherCode: 0, precipitation: 10 },
+  { day: 'Day 7', high: 34, low: 28, condition: 'Clear Sky', weatherCode: 0, precipitation: 5 },
+]
 
-const forecast = [
-  { day: 'Today', high: 31, low: 26, condition: 'Partly Cloudy', icon: Cloud, precipitation: 20 },
-  { day: 'Tomorrow', high: 32, low: 27, condition: 'Sunny', icon: Sun, precipitation: 5 },
-  { day: 'Wednesday', high: 30, low: 25, condition: 'Rainy', icon: CloudRain, precipitation: 80 },
-  { day: 'Thursday', high: 29, low: 24, condition: 'Cloudy', icon: Cloud, precipitation: 30 },
-  { day: 'Friday', high: 31, low: 26, condition: 'Partly Cloudy', icon: Cloud, precipitation: 15 },
-  { day: 'Saturday', high: 33, low: 27, condition: 'Sunny', icon: Sun, precipitation: 10 },
-  { day: 'Sunday', high: 34, low: 28, condition: 'Sunny', icon: Sun, precipitation: 5 },
-];
+function codeToLabel(code: number): string {
+  if (code === 0) return 'Clear Sky'
+  if (code === 1) return 'Mainly Clear'
+  if (code === 2) return 'Partly Cloudy'
+  if (code === 3) return 'Overcast'
+  if (code >= 45 && code <= 48) return 'Fog'
+  if (code >= 51 && code <= 67) return 'Rainy'
+  if (code >= 80 && code <= 99) return 'Showers / Storm'
+  return 'Partly Cloudy'
+}
+
+function WeatherIcon({ code, className }: { code: number; className?: string }) {
+  if (code === 0 || code === 1) return <Sun className={className} />
+  if (code >= 51) return <CloudRain className={className} />
+  return <Cloud className={className} />
+}
+
+function getUvInfo(uv: number): { label: string; variant: 'success' | 'warning' | 'danger' | 'info' } {
+  if (uv <= 2) return { label: 'Low', variant: 'success' }
+  if (uv <= 5) return { label: 'Moderate', variant: 'info' }
+  if (uv <= 7) return { label: 'High', variant: 'warning' }
+  if (uv <= 10) return { label: 'Very High', variant: 'danger' }
+  return { label: 'Extreme', variant: 'danger' }
+}
+
+function formatClock(isoString: string): string {
+  const date = new Date(isoString)
+  if (Number.isNaN(date.getTime())) return isoString
+  return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+}
+
+function formatHour(isoString: string): string {
+  const date = new Date(isoString)
+  if (Number.isNaN(date.getTime())) return isoString
+  return date.toLocaleTimeString('en-US', { hour: 'numeric' })
+}
 
 export default function WeatherPage() {
-  // Use Colombo as the default current weather
-  const currentWeather = sriLankaWeather[0];
+  const [selectedCityName, setSelectedCityName] = useState(initialSriLankaWeather[0].city)
+  const fallbackCity = initialSriLankaWeather.find((c) => c.city === selectedCityName) ?? initialSriLankaWeather[0]
+
+  const [currentWeather, setCurrentWeather] = useState<CityWeather>(fallbackCity)
+  const [hourlyForecast, setHourlyForecast] = useState<HourlyItem[]>(fallbackHourly)
+  const [dailyForecast, setDailyForecast] = useState<DailyItem[]>(fallbackDaily)
+  const [isLive, setIsLive] = useState(false)
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    const cityMeta = initialSriLankaWeather.find((c) => c.city === selectedCityName) ?? initialSriLankaWeather[0]
+    setCurrentWeather(cityMeta)
+    setIsLive(false)
+
+    const controller = new AbortController()
+    setLoading(true)
+
+    const url =
+      `https://api.open-meteo.com/v1/forecast?latitude=${cityMeta.lat}&longitude=${cityMeta.lon}` +
+      `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,surface_pressure,wind_speed_10m` +
+      `&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max` +
+      `&timezone=Asia%2FColombo&forecast_days=7`
+
+    fetch(url, { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error('Weather fetch failed')
+        return r.json()
+      })
+      .then((data) => {
+        if (controller.signal.aborted) return
+
+        if (data.current) {
+          const code = Number(data.current.weather_code ?? cityMeta.weatherCode)
+          setCurrentWeather({
+            ...cityMeta,
+            temperature: Math.round(data.current.temperature_2m),
+            feels_like: Math.round(data.current.apparent_temperature),
+            humidity: Math.round(data.current.relative_humidity_2m),
+            wind_speed: Math.round(data.current.wind_speed_10m),
+            pressure: Math.round(data.current.surface_pressure ?? cityMeta.pressure),
+            weatherCode: code,
+            condition: codeToLabel(code),
+            sunrise: data.daily?.sunrise?.[0] ? formatClock(data.daily.sunrise[0]) : cityMeta.sunrise,
+            sunset: data.daily?.sunset?.[0] ? formatClock(data.daily.sunset[0]) : cityMeta.sunset,
+            uv_index: Math.round(data.daily?.uv_index_max?.[0] ?? cityMeta.uv_index),
+          })
+        }
+
+        if (Array.isArray(data.hourly?.time)) {
+          const nowHour = new Date().getHours()
+          const nextHours: HourlyItem[] = data.hourly.time
+            .slice(nowHour, nowHour + 8)
+            .map((t: string, idx: number) => ({
+              time: formatHour(t),
+              temp: Math.round(data.hourly.temperature_2m[nowHour + idx]),
+              weatherCode: Number(data.hourly.weather_code[nowHour + idx] ?? 0),
+            }))
+          if (nextHours.length > 0) setHourlyForecast(nextHours)
+        }
+
+        if (Array.isArray(data.daily?.time)) {
+          const days: DailyItem[] = data.daily.time.map((t: string, idx: number) => {
+            const d = new Date(t + 'T00:00:00')
+            const label =
+              idx === 0
+                ? 'Today'
+                : idx === 1
+                  ? 'Tomorrow'
+                  : d.toLocaleDateString('en-US', { weekday: 'short' })
+            const code = Number(data.daily.weather_code[idx] ?? 0)
+            return {
+              day: label,
+              high: Math.round(data.daily.temperature_2m_max[idx]),
+              low: Math.round(data.daily.temperature_2m_min[idx]),
+              condition: codeToLabel(code),
+              weatherCode: code,
+              precipitation: Math.round(data.daily.precipitation_probability_max?.[idx] ?? 0),
+            }
+          })
+          if (days.length > 0) setDailyForecast(days)
+        }
+
+        setIsLive(true)
+      })
+      .catch(() => {
+        // Keep fallback city data cleanly when offline or rate-limited
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [selectedCityName])
+
+  const uvInfo = getUvInfo(currentWeather.uv_index)
+
   return (
     <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
+        {/* Header & City Selector */}
         <div className="mb-8 animate-fade-in">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-3">
-            Weather Information
-          </h1>
-          <p className="text-lg text-gray-600 dark:text-gray-300">
-            Current conditions and forecast for major Sri Lankan cities
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <div>
+              <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+                Weather Information
+              </h1>
+              <p className="text-lg text-gray-600 dark:text-gray-300">
+                Current conditions and 7-day forecast for major Sri Lankan cities
+              </p>
+            </div>
+            <Badge variant={isLive ? 'success' : 'default'} className="flex items-center gap-1.5">
+              {loading && <RefreshCw className="h-3 w-3 animate-spin" />}
+              {isLive ? 'Live Open-Meteo Data' : 'Cached Forecast'}
+            </Badge>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {initialSriLankaWeather.map((city) => (
+              <button
+                key={city.city}
+                type="button"
+                onClick={() => setSelectedCityName(city.city)}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                  selectedCityName === city.city
+                    ? 'bg-primary-600 text-white shadow-md'
+                    : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                }`}
+              >
+                <MapPin className="h-4 w-4" />
+                {city.city}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -122,13 +322,13 @@ export default function WeatherPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <CardTitle className="text-white text-2xl mb-1">
-                      Current Weather
+                      Current Weather — {currentWeather.city}
                     </CardTitle>
                     <CardDescription className="text-blue-100">
-                      Smart City, Updated just now
+                      {currentWeather.city}, Sri Lanka • {isLive ? 'Updated live' : 'Standard summary'}
                     </CardDescription>
                   </div>
-                  <Cloud className="h-16 w-16 text-white/80" />
+                  <WeatherIcon code={currentWeather.weatherCode} className="h-16 w-16 text-white/80" />
                 </div>
               </CardHeader>
               <CardContent>
@@ -183,7 +383,7 @@ export default function WeatherPage() {
             <Card className="mt-6">
               <CardHeader>
                 <CardTitle>Hourly Forecast</CardTitle>
-                <CardDescription>Temperature throughout the day</CardDescription>
+                <CardDescription>Temperature outlook for {currentWeather.city}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex gap-4 overflow-x-auto pb-2">
@@ -195,7 +395,7 @@ export default function WeatherPage() {
                       <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">
                         {hour.time}
                       </div>
-                      <hour.icon className="h-8 w-8 text-blue-600 dark:text-blue-400 mb-2" />
+                      <WeatherIcon code={hour.weatherCode} className="h-8 w-8 text-blue-600 dark:text-blue-400 mb-2" />
                       <div className="text-lg font-semibold text-gray-900 dark:text-white">
                         {hour.temp}°
                       </div>
@@ -247,9 +447,11 @@ export default function WeatherPage() {
                   <div className="text-4xl font-bold text-yellow-600 dark:text-yellow-400 mb-2">
                     {currentWeather.uv_index}
                   </div>
-                  <Badge variant="warning">Moderate</Badge>
+                  <Badge variant={uvInfo.variant}>{uvInfo.label}</Badge>
                   <p className="text-sm text-gray-600 dark:text-gray-400 mt-3">
-                    Protection recommended between 10 AM - 4 PM
+                    {currentWeather.uv_index >= 6
+                      ? 'Sunscreen and shade strongly recommended between 10 AM - 4 PM'
+                      : 'Moderate sun exposure; wear sunglasses during midday'}
                   </p>
                 </div>
               </CardContent>
@@ -261,11 +463,11 @@ export default function WeatherPage() {
         <Card className="mt-8">
           <CardHeader>
             <CardTitle>7-Day Forecast</CardTitle>
-            <CardDescription>Extended weather outlook</CardDescription>
+            <CardDescription>Extended weather outlook for {currentWeather.city}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-4">
-              {forecast.map((day, index) => (
+              {dailyForecast.map((day, index) => (
                 <div
                   key={index}
                   className="flex flex-col items-center p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
@@ -273,8 +475,8 @@ export default function WeatherPage() {
                   <div className="font-semibold text-gray-900 dark:text-white mb-3">
                     {day.day}
                   </div>
-                  <day.icon className="h-10 w-10 text-blue-600 dark:text-blue-400 mb-3" />
-                  <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                  <WeatherIcon code={day.weatherCode} className="h-10 w-10 text-blue-600 dark:text-blue-400 mb-3" />
+                  <div className="text-sm text-gray-600 dark:text-gray-400 mb-2 text-center">
                     {day.condition}
                   </div>
                   <div className="flex items-center gap-2 mb-2">

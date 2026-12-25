@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useCallback, useEffect, Suspense } from 'react'
-import { useSearchParams } from 'next/navigation'
-import { Search, MapPin, Globe, Thermometer, Wind, Droplets, Eye, X } from 'lucide-react'
+import { useState, useCallback, useEffect, useRef, Suspense } from 'react'
+import { useSearchParams, useRouter } from 'next/navigation'
+import Image from 'next/image'
+import { Search, MapPin, Globe, Thermometer, Wind, Droplets, Eye, X, ExternalLink } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
@@ -25,7 +26,7 @@ interface CityResult {
 }
 
 interface WeatherData {
-  current: {
+  current?: {
     temperature_2m: number
     relative_humidity_2m: number
     wind_speed_10m: number
@@ -36,15 +37,15 @@ interface WeatherData {
 
 interface CountryData {
   name: { common: string; official: string }
-  capital: string[]
-  population: number
-  languages: { [key: string]: string }
-  currencies: { [key: string]: { name: string; symbol: string } }
+  capital?: string[]
+  population?: number
+  languages?: { [key: string]: string }
+  currencies?: { [key: string]: { name: string; symbol?: string } }
   region: string
-  subregion: string
-  flags: { svg: string; alt: string }
-  timezones: string[]
-  area: number
+  subregion?: string
+  flags: { svg: string; alt?: string }
+  timezones?: string[]
+  area?: number
 }
 
 const weatherCodeToDescription: { [key: number]: string } = {
@@ -83,12 +84,30 @@ const suggestedCities = [
 ]
 
 function getCityLabel(city: CityResult): string {
-  return city.address?.city || city.address?.town || city.address?.municipality || city.address?.village || city.display_name.split(',')[0]
+  return (
+    city.address?.city ||
+    city.address?.town ||
+    city.address?.municipality ||
+    city.address?.village ||
+    city.display_name.split(',')[0]
+  )
+}
+
+function formatCoordinates(latStr: string, lonStr: string, decimals = 4): string {
+  const lat = parseFloat(latStr)
+  const lon = parseFloat(lonStr)
+  if (Number.isNaN(lat) || Number.isNaN(lon)) return '—'
+  const latDir = lat >= 0 ? 'N' : 'S'
+  const lonDir = lon >= 0 ? 'E' : 'W'
+  return `${Math.abs(lat).toFixed(decimals)}° ${latDir}, ${Math.abs(lon).toFixed(decimals)}° ${lonDir}`
 }
 
 function CitiesContent() {
   const searchParams = useSearchParams()
-  const [query, setQuery] = useState('')
+  const router = useRouter()
+  const urlQuery = searchParams.get('q') ?? ''
+
+  const [query, setQuery] = useState(urlQuery)
   const [results, setResults] = useState<CityResult[]>([])
   const [selectedCity, setSelectedCity] = useState<CityResult | null>(null)
   const [weather, setWeather] = useState<WeatherData | null>(null)
@@ -98,70 +117,123 @@ function CitiesContent() {
   const [searched, setSearched] = useState(false)
   const [error, setError] = useState('')
 
-  // Auto-search if ?q= is present in the URL (e.g. from homepage search bar)
-  useEffect(() => {
-    const q = searchParams.get('q')
-    if (q && q.trim()) {
-      searchCities(q)
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  const searchAbortRef = useRef<AbortController | null>(null)
+  const detailAbortRef = useRef<AbortController | null>(null)
 
   const searchCities = useCallback(async (overrideQuery?: string) => {
-    const q = overrideQuery ?? query
-    if (!q.trim()) return
-    if (overrideQuery) setQuery(overrideQuery)
+    const q = (overrideQuery ?? query).trim()
+    if (!q) return
+    if (overrideQuery !== undefined) setQuery(overrideQuery)
+
+    searchAbortRef.current?.abort()
+    detailAbortRef.current?.abort()
+    const controller = new AbortController()
+    searchAbortRef.current = controller
+
     setLoading(true)
     setSearched(true)
     setSelectedCity(null)
     setWeather(null)
     setCountry(null)
     setError('')
+
     try {
       const res = await fetch(
         `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&addressdetails=1&limit=10`,
-        { headers: { 'Accept-Language': 'en', 'User-Agent': 'SmartCityPortal/1.0' } }
+        {
+          headers: { 'Accept-Language': 'en' },
+          signal: controller.signal,
+        }
       )
-      const data = await res.json()
-      // Filter to place types that represent inhabited places
+      if (!res.ok) {
+        throw new Error(`Search failed with status ${res.status}`)
+      }
+      const data: CityResult[] = await res.json()
+      if (controller.signal.aborted) return
+
       const cityTypes = ['city', 'town', 'village', 'municipality', 'suburb', 'administrative']
-      const filtered = data.filter((r: CityResult) =>
-        cityTypes.some(t => r.type?.includes(t) || r.display_name?.toLowerCase().includes(t)) || data.length < 3
+      const filtered = data.filter(
+        (r) =>
+          cityTypes.some((t) => r.type?.includes(t) || r.display_name?.toLowerCase().includes(t)) ||
+          data.length < 3
       )
       setResults(filtered.length > 0 ? filtered : data)
-    } catch {
-      setError('Failed to fetch cities. Please check your connection.')
+    } catch (err) {
+      if ((err as Error).name === 'AbortError') return
+      setError('Failed to fetch cities. Please check your connection or try again shortly.')
       setResults([])
+    } finally {
+      if (!controller.signal.aborted) {
+        setLoading(false)
+      }
     }
-    setLoading(false)
   }, [query])
 
+  useEffect(() => {
+    if (urlQuery.trim()) {
+      searchCities(urlQuery)
+    }
+    // Only re-run when URL ?q= parameter changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlQuery])
+
+  useEffect(() => {
+    return () => {
+      searchAbortRef.current?.abort()
+      detailAbortRef.current?.abort()
+    }
+  }, [])
+
   const selectCity = useCallback(async (city: CityResult) => {
+    detailAbortRef.current?.abort()
+    const controller = new AbortController()
+    detailAbortRef.current = controller
+
     setSelectedCity(city)
     setDetailLoading(true)
     setWeather(null)
     setCountry(null)
 
     await Promise.allSettled([
-      // Weather via Open-Meteo (free, no API key)
-      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,apparent_temperature&timezone=auto`)
-        .then(r => r.json())
-        .then(d => setWeather(d))
+      fetch(
+        `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,apparent_temperature&timezone=auto`,
+        { signal: controller.signal }
+      )
+        .then((r) => {
+          if (!r.ok) throw new Error('Weather error')
+          return r.json()
+        })
+        .then((d: WeatherData) => {
+          if (!controller.signal.aborted) setWeather(d)
+        })
         .catch(() => {}),
 
-      // Country via REST Countries (free, no API key)
       city.address?.country_code
-        ? fetch(`https://restcountries.com/v3.1/alpha/${city.address.country_code}`)
-            .then(r => r.json())
-            .then(d => Array.isArray(d) && d.length > 0 && setCountry(d[0]))
+        ? fetch(
+            `https://restcountries.com/v3.1/alpha/${encodeURIComponent(city.address.country_code)}`,
+            { signal: controller.signal }
+          )
+            .then((r) => {
+              if (!r.ok) throw new Error('Country error')
+              return r.json()
+            })
+            .then((d: CountryData[]) => {
+              if (!controller.signal.aborted && Array.isArray(d) && d.length > 0) {
+                setCountry(d[0])
+              }
+            })
             .catch(() => {})
         : Promise.resolve(),
     ])
 
-    setDetailLoading(false)
+    if (!controller.signal.aborted) {
+      setDetailLoading(false)
+    }
   }, [])
 
   const clearSearch = () => {
+    searchAbortRef.current?.abort()
+    detailAbortRef.current?.abort()
     setQuery('')
     setResults([])
     setSearched(false)
@@ -169,6 +241,10 @@ function CitiesContent() {
     setWeather(null)
     setCountry(null)
     setError('')
+    setLoading(false)
+    if (urlQuery) {
+      router.replace('/cities')
+    }
   }
 
   return (
@@ -177,7 +253,7 @@ function CitiesContent() {
 
         {/* Page Header */}
         <div className="text-center mb-10 animate-fade-in">
-          <Badge variant="info" className="mb-4">🌍 Global City Explorer</Badge>
+          <Badge variant="info" className="mb-4">Global City Explorer</Badge>
           <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-4">
             Explore Any City{' '}
             <span className="bg-gradient-to-r from-primary-600 to-accent-600 bg-clip-text text-transparent">
@@ -191,19 +267,26 @@ function CitiesContent() {
 
         {/* Search Bar */}
         <div className="max-w-2xl mx-auto mb-8">
-          <div className="flex gap-2">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              searchCities()
+            }}
+            className="flex gap-2"
+          >
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 pointer-events-none" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && searchCities()}
                 placeholder="Search any city — London, Tokyo, Cairo, Sydney..."
+                aria-label="City name"
                 className="w-full pl-12 pr-10 py-4 text-base border-2 border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all shadow-sm"
               />
               {query && (
                 <button
+                  type="button"
                   onClick={clearSearch}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
                   aria-label="Clear search"
@@ -212,14 +295,14 @@ function CitiesContent() {
                 </button>
               )}
             </div>
-            <Button onClick={() => searchCities()} size="lg" disabled={loading || !query.trim()}>
+            <Button type="submit" size="lg" disabled={loading || !query.trim()}>
               {loading ? 'Searching...' : 'Search'}
             </Button>
-          </div>
+          </form>
           {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
         </div>
 
-        {/* Suggested Cities (shown before any search) */}
+        {/* Suggested Cities */}
         {!searched && (
           <div className="mb-10">
             <p className="text-center text-sm text-gray-500 dark:text-gray-400 mb-4 font-medium uppercase tracking-wide">
@@ -228,6 +311,7 @@ function CitiesContent() {
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
               {suggestedCities.map((c) => (
                 <button
+                  type="button"
                   key={c.name}
                   onClick={() => searchCities(c.name)}
                   className="p-3 rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:text-primary-700 dark:hover:text-primary-300 transition-all text-sm font-medium"
@@ -264,13 +348,14 @@ function CitiesContent() {
                     <div className="text-center py-8">
                       <p className="text-4xl mb-3">🔍</p>
                       <p className="text-sm text-gray-500 dark:text-gray-400">
-                        No cities found for "<strong>{query}</strong>". Try a different spelling.
+                        No cities found for &ldquo;<strong>{query}</strong>&rdquo;. Try a different spelling.
                       </p>
                     </div>
                   ) : (
                     <div className="space-y-2">
                       {results.map((city) => (
                         <button
+                          type="button"
                           key={city.place_id}
                           onClick={() => selectCity(city)}
                           className={`w-full text-left p-3 rounded-lg border transition-all ${
@@ -316,18 +401,29 @@ function CitiesContent() {
                           <p className="text-gray-500 dark:text-gray-400 mt-1 text-lg">
                             {[selectedCity.address?.state, selectedCity.address?.country].filter(Boolean).join(', ')}
                           </p>
-                          <div className="flex items-center gap-2 mt-3 text-sm text-gray-500 dark:text-gray-400">
-                            <MapPin className="h-4 w-4 flex-shrink-0" />
-                            <span>
-                              {parseFloat(selectedCity.lat).toFixed(5)}° N, {parseFloat(selectedCity.lon).toFixed(5)}° E
+                          <div className="flex flex-wrap items-center gap-3 mt-3 text-sm text-gray-500 dark:text-gray-400">
+                            <span className="flex items-center gap-1.5">
+                              <MapPin className="h-4 w-4 flex-shrink-0" />
+                              {formatCoordinates(selectedCity.lat, selectedCity.lon, 5)}
                             </span>
+                            <a
+                              href={`https://www.openstreetmap.org/?mlat=${encodeURIComponent(selectedCity.lat)}&mlon=${encodeURIComponent(selectedCity.lon)}#map=12/${encodeURIComponent(selectedCity.lat)}/${encodeURIComponent(selectedCity.lon)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-primary-600 dark:text-primary-400 hover:underline font-medium"
+                            >
+                              View on OpenStreetMap
+                              <ExternalLink className="h-3.5 w-3.5" />
+                            </a>
                           </div>
                         </div>
                         {country && (
                           <div className="flex flex-col items-center gap-1">
-                            <img
+                            <Image
                               src={country.flags.svg}
                               alt={country.flags.alt || country.name.common}
+                              width={96}
+                              height={64}
                               className="w-24 h-16 object-cover rounded-lg shadow border border-gray-200 dark:border-gray-700"
                             />
                             <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
@@ -421,15 +517,21 @@ function CitiesContent() {
                           </div>
                           <div>
                             <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">Population</p>
-                            <p className="font-semibold text-gray-900 dark:text-white">{country.population.toLocaleString()}</p>
+                            <p className="font-semibold text-gray-900 dark:text-white">
+                              {country.population ? country.population.toLocaleString() : '—'}
+                            </p>
                           </div>
                           <div>
                             <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">Region</p>
-                            <p className="font-semibold text-gray-900 dark:text-white">{country.region}{country.subregion ? ` — ${country.subregion}` : ''}</p>
+                            <p className="font-semibold text-gray-900 dark:text-white">
+                              {country.region}{country.subregion ? ` — ${country.subregion}` : ''}
+                            </p>
                           </div>
                           <div>
                             <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">Area</p>
-                            <p className="font-semibold text-gray-900 dark:text-white">{country.area ? `${country.area.toLocaleString()} km²` : '—'}</p>
+                            <p className="font-semibold text-gray-900 dark:text-white">
+                              {country.area ? `${country.area.toLocaleString()} km²` : '—'}
+                            </p>
                           </div>
                           <div>
                             <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">Languages</p>
@@ -441,7 +543,7 @@ function CitiesContent() {
                             <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">Currency</p>
                             <p className="font-semibold text-gray-900 dark:text-white">
                               {Object.entries(country.currencies || {})
-                                .map(([code, c]) => `${c.name} (${c.symbol})`)
+                                .map(([code, c]) => `${c.name} (${c.symbol || code})`)
                                 .join(', ') || '—'}
                             </p>
                           </div>
@@ -452,7 +554,7 @@ function CitiesContent() {
                           <div>
                             <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">Coordinates</p>
                             <p className="font-semibold text-gray-900 dark:text-white">
-                              {parseFloat(selectedCity.lat).toFixed(4)}°, {parseFloat(selectedCity.lon).toFixed(4)}°
+                              {formatCoordinates(selectedCity.lat, selectedCity.lon, 4)}
                             </p>
                           </div>
                         </div>

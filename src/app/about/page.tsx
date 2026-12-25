@@ -43,10 +43,10 @@ const objectives = [
 ]
 
 const stats = [
-  { label: 'Services Integrated', value: '15+' },
-  { label: 'Daily Users', value: '12,000+' },
-  { label: 'Response Time', value: '<2s' },
-  { label: 'User Satisfaction', value: '94%' },
+  { label: 'Portal Modules', value: '11' },
+  { label: 'Core Service Hubs', value: '6' },
+  { label: 'Emergency Access', value: '24/7' },
+  { label: 'Live APIs', value: '3' },
 ]
 
 export default function AboutPage() {
@@ -78,7 +78,7 @@ export default function AboutPage() {
           <CardContent>
             <p className="text-lg text-gray-700 dark:text-gray-300 leading-relaxed">
               To create a unified digital platform that bridges the gap between citizens and city services,
-              making essential information accessible, transparent, and available at everyone's fingertips.
+              making essential information accessible, transparent, and available at everyone&apos;s fingertips.
               We strive to enhance the quality of urban life through innovative technology and user-centered design.
             </p>
           </CardContent>
@@ -166,10 +166,10 @@ export default function AboutPage() {
                   </div>
                 </div>
                 <div>
-                  <h4 className="font-semibold text-gray-900 dark:text-white mb-2">UI/UX</h4>
+                  <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Maps &amp; APIs</h4>
                   <div className="flex flex-wrap gap-2">
-                    <Badge variant="success">Shadcn UI</Badge>
-                    <Badge variant="success">Framer Motion</Badge>
+                    <Badge variant="success">Leaflet &amp; OpenStreetMap</Badge>
+                    <Badge variant="success">Open-Meteo Weather</Badge>
                     <Badge variant="success">Lucide Icons</Badge>
                   </div>
                 </div>
